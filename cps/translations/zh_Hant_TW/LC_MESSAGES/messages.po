@@ -151,6 +151,10 @@ msgstr "無有效書籍語言"
 msgid "Parameter not found"
 msgstr "參數未找到"
 
+#: cps/admin.py
+msgid "Invalid Read Date Column"
+msgstr "無效的閱讀日期欄位"
+
 #: cps/admin.py:584
 msgid "Invalid Read Column"
 msgstr "無效的閱讀列"
@@ -3190,6 +3194,11 @@ msgstr "主題"
 #: cps/themes/standard/templates/config_view_edit.html:47
 msgid "Regular Expression for Ignoring Columns"
 msgstr "可忽略的自定義欄位（正則表達式）"
+
+#: cps/themes/caliblur/templates/config_view_edit.html
+#: cps/themes/standard/templates/config_view_edit.html
+msgid "Link Read Date to Calibre Column"
+msgstr "選擇自定義欄位作為閱讀日期"
 
 #: cps/themes/caliblur/templates/config_view_edit.html:51
 #: cps/themes/standard/templates/config_view_edit.html:51

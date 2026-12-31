@@ -150,6 +150,10 @@ msgstr "Не вказано дійсної мови книги"
 msgid "Parameter not found"
 msgstr "Параметр не знайдено"
 
+#: cps/admin.py
+msgid "Invalid Read Date Column"
+msgstr "Хибний стовпчик дати прочитання"
+
 #: cps/admin.py:584
 msgid "Invalid Read Column"
 msgstr "Хибний стовпчик читання"
@@ -3189,6 +3193,11 @@ msgstr "Тема"
 #: cps/themes/standard/templates/config_view_edit.html:47
 msgid "Regular Expression for Ignoring Columns"
 msgstr "Регулярний вираз для ігнорування стовпчиків"
+
+#: cps/themes/caliblur/templates/config_view_edit.html
+#: cps/themes/standard/templates/config_view_edit.html
+msgid "Link Read Date to Calibre Column"
+msgstr "Пов'язати дату прочитання зі стовпчиком Calibre"
 
 #: cps/themes/caliblur/templates/config_view_edit.html:51
 #: cps/themes/standard/templates/config_view_edit.html:51

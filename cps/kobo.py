@@ -785,6 +785,7 @@ def HandleStateRequest(book_uuid):
         return jsonify([get_kobo_reading_state_response(book, kobo_reading_state)])
     else:
         update_results_response = {"EntitlementId": book_uuid}
+        finished = False
 
         try:
             request_data = request.json
@@ -817,6 +818,8 @@ def HandleStateRequest(book_uuid):
                         and new_book_read_status != book_read.read_status:
                     book_read.times_started_reading += 1
                     book_read.last_time_started_reading = datetime.now(timezone.utc)
+                finished = (new_book_read_status == ub.ReadBook.STATUS_FINISHED
+                            and new_book_read_status != book_read.read_status)
                 book_read.read_status = new_book_read_status
                 update_results_response["StatusInfoResult"] = {"Result": "Success"}
         except (KeyError, TypeError, ValueError, StatementError):
@@ -826,6 +829,9 @@ def HandleStateRequest(book_uuid):
 
         ub.session.merge(kobo_reading_state)
         ub.session_commit()
+        # Kobo doesn't update a read status which is linked to a Calibre column, so the date is left alone as well
+        if finished and not config.config_read_column:
+            helper.update_read_date_column(book.id)
         update_results_response["LastModified"] = convert_to_kobo_timestamp_string(kobo_reading_state.last_modified)
         update_results_response["PriorityTimestamp"] = convert_to_kobo_timestamp_string(kobo_reading_state.priority_timestamp)
         return jsonify({

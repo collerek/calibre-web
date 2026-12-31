@@ -151,6 +151,10 @@ msgstr "Tidak Ada Bahasa Buku yang Valid Diberikan"
 msgid "Parameter not found"
 msgstr "Parameter tidak ditemukan"
 
+#: cps/admin.py
+msgid "Invalid Read Date Column"
+msgstr "Kolom tanggal selesai dibaca tidak valid"
+
 #: cps/admin.py:584
 msgid "Invalid Read Column"
 msgstr "Kolom Baca Tidak Valid"
@@ -3190,6 +3194,11 @@ msgstr "Tema"
 #: cps/themes/standard/templates/config_view_edit.html:47
 msgid "Regular Expression for Ignoring Columns"
 msgstr "Ekspresi Reguler untuk Mengabaikan Kolom"
+
+#: cps/themes/caliblur/templates/config_view_edit.html
+#: cps/themes/standard/templates/config_view_edit.html
+msgid "Link Read Date to Calibre Column"
+msgstr "Tautkan tanggal selesai dibaca ke kolom Calibre"
 
 #: cps/themes/caliblur/templates/config_view_edit.html:51
 #: cps/themes/standard/templates/config_view_edit.html:51

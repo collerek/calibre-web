@@ -154,6 +154,10 @@ msgstr "Nie podano obowiązującego języka książki"
 msgid "Parameter not found"
 msgstr "Nie znaleziono parametru"
 
+#: cps/admin.py
+msgid "Invalid Read Date Column"
+msgstr "Nieprawidłowa kolumna daty przeczytania"
+
 #: cps/admin.py:584
 msgid "Invalid Read Column"
 msgstr "Nieprawidłowa kolumna do odczytu"
@@ -3203,6 +3207,11 @@ msgstr "Motyw"
 #: cps/themes/standard/templates/config_view_edit.html:47
 msgid "Regular Expression for Ignoring Columns"
 msgstr "Wyrażenie regularne dla ignorowanych kolumn"
+
+#: cps/themes/caliblur/templates/config_view_edit.html
+#: cps/themes/standard/templates/config_view_edit.html
+msgid "Link Read Date to Calibre Column"
+msgstr "Połącz datę przeczytania z kolumną Calibre (własna kolumna)"
 
 #: cps/themes/caliblur/templates/config_view_edit.html:51
 #: cps/themes/standard/templates/config_view_edit.html:51

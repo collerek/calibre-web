@@ -285,11 +285,14 @@ def calibreweb_alive():
 def view_configuration():
     read_column = calibre_db.session.query(db.CustomColumns) \
         .filter(and_(db.CustomColumns.datatype == 'bool', db.CustomColumns.mark_for_delete == 0)).all()
+    read_date_columns = calibre_db.session.query(db.CustomColumns) \
+        .filter(and_(db.CustomColumns.datatype == 'datetime', db.CustomColumns.mark_for_delete == 0)).all()
     restrict_columns = calibre_db.session.query(db.CustomColumns) \
         .filter(and_(db.CustomColumns.datatype == 'text', db.CustomColumns.mark_for_delete == 0)).all()
     languages = calibre_db.speaking_language()
     translations = get_available_locale()
     return render_title_template("config_view_edit.html", conf=config, readColumns=read_column,
+                                 readDateColumns=read_date_columns,
                                  restrictColumns=restrict_columns,
                                  languages=languages,
                                  translations=translations,
@@ -585,6 +588,12 @@ def update_view_configuration():
         log.debug("Invalid Read column")
         return view_configuration()
     _config_int(to_save, "config_read_column")
+
+    if not check_valid_read_date_column(to_save.get("config_read_date_column", "0")):
+        flash(_("Invalid Read Date Column"), category="error")
+        log.debug("Invalid Read Date column")
+        return view_configuration()
+    _config_int(to_save, "config_read_date_column")
 
     if not check_valid_restricted_column(to_save.get("config_restricted_column", "0")):
         flash(_("Invalid Restricted Column"), category="error")
@@ -1004,6 +1013,14 @@ def check_valid_read_column(column):
     if column != "0":
         if not calibre_db.session.query(db.CustomColumns).filter(db.CustomColumns.id == column) \
           .filter(and_(db.CustomColumns.datatype == 'bool', db.CustomColumns.mark_for_delete == 0)).all():
+            return False
+    return True
+
+
+def check_valid_read_date_column(column):
+    if column != "0":
+        if not calibre_db.session.query(db.CustomColumns).filter(db.CustomColumns.id == column) \
+          .filter(and_(db.CustomColumns.datatype == 'datetime', db.CustomColumns.mark_for_delete == 0)).all():
             return False
     return True
 
@@ -1879,6 +1896,7 @@ def _db_configuration_update_helper():
             config.config_denied_column_value = ""
             config.config_allowed_column_value = ""
             config.config_read_column = 0
+            config.config_read_date_column = 0
         _config_string(to_save, "config_calibre_dir")
         calibre_db.update_config(config, config.config_calibre_dir, ub.app_DB_path)
         config.store_calibre_uuid(calibre_db, db.Library_Id)

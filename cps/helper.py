@@ -323,6 +323,28 @@ def get_sorted_author(value):
     return value2
 
 
+# Stores the current time in the Calibre column linked to the read date, returns an error message on failure
+def update_read_date_column(book_id):
+    if not config.config_read_date_column:
+        return ""
+    try:
+        cc_class = db.cc_classes[config.config_read_date_column]
+        read_date = calibre_db.session.query(cc_class).filter(cc_class.book == book_id).first()
+        if not read_date:
+            read_date = cc_class(book=book_id)
+            calibre_db.session.add(read_date)
+        read_date.value = datetime.now(timezone.utc)
+        calibre_db.session.commit()
+    except KeyError:
+        log.error("Custom Column No.{} does not exist in calibre database".format(config.config_read_date_column))
+        return "Custom Column No.{} does not exist in calibre database".format(config.config_read_date_column)
+    except (OperationalError, InvalidRequestError) as ex:
+        calibre_db.session.rollback()
+        log.error("Read date could not set: {}".format(ex))
+        return _("Read date could not set: {}".format(getattr(ex, "orig", ex)))
+    return ""
+
+
 def edit_book_read_status(book_id, read_status=None):
     if not config.config_read_column:
         book = ub.session.query(ub.ReadBook).filter(and_(ub.ReadBook.user_id == int(current_user.id),
@@ -330,6 +352,7 @@ def edit_book_read_status(book_id, read_status=None):
         if not book:
             read_book = ub.ReadBook(user_id=current_user.id, book_id=book_id)
             book = read_book
+        was_read = book.read_status == ub.ReadBook.STATUS_FINISHED
         if read_status is None:
             if book.read_status == ub.ReadBook.STATUS_FINISHED:
                 book.read_status = ub.ReadBook.STATUS_UNREAD
@@ -342,6 +365,7 @@ def edit_book_read_status(book_id, read_status=None):
             kobo_reading_state.current_bookmark = ub.KoboBookmark()
             kobo_reading_state.statistics = ub.KoboStatistics()
             book.kobo_reading_state = kobo_reading_state
+        is_read = book.read_status == ub.ReadBook.STATUS_FINISHED
         ub.session.merge(book)
         ub.session_commit("Book {} readbit toggled".format(book_id))
     else:
@@ -349,15 +373,18 @@ def edit_book_read_status(book_id, read_status=None):
             calibre_db.create_functions(config)
             book = calibre_db.get_filtered_book(book_id, True)
             book_read_status = getattr(book, 'custom_column_' + str(config.config_read_column))
+            was_read = bool(len(book_read_status) and book_read_status[0].value)
             if len(book_read_status):
                 if read_status is None:
                     book_read_status[0].value = not book_read_status[0].value
                 else:
                     book_read_status[0].value = read_status is True
+                is_read = book_read_status[0].value
                 calibre_db.session.commit()
             else:
                 cc_class = db.cc_classes[config.config_read_column]
                 new_cc = cc_class(value=read_status or 1, book=book_id)
+                is_read = True
                 calibre_db.session.add(new_cc)
                 calibre_db.session.commit()
         except (KeyError, AttributeError, IndexError):
@@ -368,6 +395,8 @@ def edit_book_read_status(book_id, read_status=None):
             calibre_db.session.rollback()
             log.error("Read status could not set: {}".format(ex))
             return _("Read status could not set: {}".format(ex.orig))
+    if is_read and not was_read:
+        return update_read_date_column(book_id)
     return ""
 
 

@@ -151,6 +151,10 @@ msgstr "Ni navedenega veljavnega jezika knjige"
 msgid "Parameter not found"
 msgstr "Parameter ni najden"
 
+#: cps/admin.py
+msgid "Invalid Read Date Column"
+msgstr "Nepravilen stolpec za datum branja"
+
 #: cps/admin.py:584
 msgid "Invalid Read Column"
 msgstr "Nepravilen stolpec za branje"
@@ -3190,6 +3194,11 @@ msgstr "Tema"
 #: cps/themes/standard/templates/config_view_edit.html:47
 msgid "Regular Expression for Ignoring Columns"
 msgstr "Regularni izraz za ignoriranje stolpcev"
+
+#: cps/themes/caliblur/templates/config_view_edit.html
+#: cps/themes/standard/templates/config_view_edit.html
+msgid "Link Read Date to Calibre Column"
+msgstr "Poveži datum branja s stolpcem Calibre"
 
 #: cps/themes/caliblur/templates/config_view_edit.html:51
 #: cps/themes/standard/templates/config_view_edit.html:51

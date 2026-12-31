@@ -340,6 +340,23 @@ def query_char_list(data_colum, db_link):
     return results
 
 
+# Returns the sql expression for a book's read date, None if the date isn't stored anywhere
+# A date in the linked Calibre column takes precedence, so it can be corrected in Calibre
+def get_read_date():
+    dates = []
+    cc_class = db.cc_classes.get(config.config_read_date_column)
+    if cc_class:
+        # Dates in year 101 are Calibre's representation of an undefined date
+        dates.append(calibre_db.session.query(cc_class.value)
+                     .filter(cc_class.book == db.Books.id, cc_class.value >= datetime(102, 1, 1))
+                     .correlate(db.Books).limit(1).scalar_subquery())
+    if not config.config_read_column:
+        dates.append(ub.ReadBook.last_time_finished_reading)
+    if len(dates) > 1:
+        return coalesce(*dates)
+    return dates[0] if dates else None
+
+
 def get_sort_function(sort_param, data):
     order = [db.Books.timestamp.desc()]
     if sort_param == 'stored':
@@ -370,12 +387,10 @@ def get_sort_function(sort_param, data):
         order = [func.count(ub.Downloads.book_id).desc()]
     if sort_param == 'hotasc':
         order = [func.count(ub.Downloads.book_id).asc()]
-    # Finish dates only exist if the read status is stored in Calibre-Web's own database
-    if data == 'read' and not config.config_read_column:
-        if sort_param == 'readnew':
-            order = [ub.ReadBook.last_time_finished_reading.desc()]
-        if sort_param == 'readold':
-            order = [ub.ReadBook.last_time_finished_reading.asc()]
+    if data == 'read' and sort_param in ('readnew', 'readold'):
+        read_date = get_read_date()
+        if read_date is not None:
+            order = [read_date.desc() if sort_param == 'readnew' else read_date.asc()]
     if sort_param is None:
         sort_param = "new"
     return order, sort_param
@@ -797,7 +812,7 @@ def render_read_books(page, are_read, as_xml=False, order=None):
             page_name = "unread"
         return render_title_template('index.html', random=random, entries=entries, pagination=pagination,
                                      title=name, page=page_name, order=order[1],
-                                     sort_by_read_date=are_read and not config.config_read_column)
+                                     sort_by_read_date=are_read and get_read_date() is not None)
 
 
 def render_archived_books(page, sort_param):
@@ -1726,14 +1741,18 @@ def show_book(book_id):
         entry.read_status = read_book == ub.ReadBook.STATUS_FINISHED
         entry.is_archived = archived_book
         entry.read_date = None
-        if entry.read_status and not config.config_read_column:
-            entry.read_date = (ub.session.query(ub.ReadBook.last_time_finished_reading)
-                               .filter(ub.ReadBook.user_id == int(current_user.id), ub.ReadBook.book_id == book_id)
-                               .scalar())
+        read_date = get_read_date()
+        if entry.read_status and read_date is not None:
+            entry.read_date = (calibre_db.session.query(read_date).select_from(db.Books)
+                               .outerjoin(ub.ReadBook, and_(ub.ReadBook.user_id == int(current_user.id),
+                                                            ub.ReadBook.book_id == db.Books.id))
+                               .filter(db.Books.id == book_id).scalar())
         for lang_index in range(0, len(entry.languages)):
             entry.languages[lang_index].language_name = isoLanguages.get_language_name(get_locale(), entry.languages[
                 lang_index].lang_code)
-        cc = calibre_db.get_cc_columns(config, filter_config_custom_read=True)
+        # The linked read date is already shown as read date
+        cc = [c for c in calibre_db.get_cc_columns(config, filter_config_custom_read=True)
+              if c.id != config.config_read_date_column]
         book_in_shelves = []
         shelves = ub.session.query(ub.BookShelf).filter(ub.BookShelf.book_id == book_id).all()
         for sh in shelves:

@@ -152,6 +152,10 @@ msgstr "Inget giltigt bokspråk har angetts"
 msgid "Parameter not found"
 msgstr "Parameter hittades inte"
 
+#: cps/admin.py
+msgid "Invalid Read Date Column"
+msgstr "Ogiltig kolumn för läsdatum"
+
 #: cps/admin.py:584
 msgid "Invalid Read Column"
 msgstr "Ogiltig kolumn för lässtatus"
@@ -3191,6 +3195,11 @@ msgstr "Tema"
 #: cps/themes/standard/templates/config_view_edit.html:47
 msgid "Regular Expression for Ignoring Columns"
 msgstr "Reguljärt uttryck för att ignorera kolumner"
+
+#: cps/themes/caliblur/templates/config_view_edit.html
+#: cps/themes/standard/templates/config_view_edit.html
+msgid "Link Read Date to Calibre Column"
+msgstr "Länka läsdatum till Calibre-kolumn"
 
 #: cps/themes/caliblur/templates/config_view_edit.html:51
 #: cps/themes/standard/templates/config_view_edit.html:51

@@ -151,6 +151,10 @@ msgstr "有効な本の言語がありません"
 msgid "Parameter not found"
 msgstr "パラメータが見つかりません"
 
+#: cps/admin.py
+msgid "Invalid Read Date Column"
+msgstr "無効な読了日の列"
+
 #: cps/admin.py:584
 msgid "Invalid Read Column"
 msgstr "無効な読み取り列"
@@ -3190,6 +3194,11 @@ msgstr "テーマ"
 #: cps/themes/standard/templates/config_view_edit.html:47
 msgid "Regular Expression for Ignoring Columns"
 msgstr "無視するカラムの正規表現"
+
+#: cps/themes/caliblur/templates/config_view_edit.html
+#: cps/themes/standard/templates/config_view_edit.html
+msgid "Link Read Date to Calibre Column"
+msgstr "読了日をリンクするCalibreのカラム"
 
 #: cps/themes/caliblur/templates/config_view_edit.html:51
 #: cps/themes/standard/templates/config_view_edit.html:51
