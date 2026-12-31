@@ -13,6 +13,12 @@ from pathlib import Path
 
 CLASS_TIMEOUT = 45 * 60
 TIMINGS = Path(__file__).with_name("timings.json")
+# All optional requirements are installed, so the tests must not add and uninstall them for single classes
+RUN_TESTS = """
+import unittest, helper_func
+helper_func.add_dependency = helper_func.remove_dependency = lambda *args, **kwargs: None
+unittest.main(module=None)
+"""
 
 
 def find_classes(test_dir):
@@ -44,7 +50,7 @@ def run_class(name, test_dir, out_dir, worker):
     start = time.monotonic()
     with open(out_dir / f"{name}.log", "w", encoding="utf-8") as log:
         try:
-            code = subprocess.run([sys.executable, "-W", "ignore", "-m", "unittest", "-v", name], cwd=test_dir, env=env,
+            code = subprocess.run([sys.executable, "-W", "ignore", "-c", RUN_TESTS, "-v", name], cwd=test_dir, env=env,
                                   stdout=log, stderr=subprocess.STDOUT, timeout=CLASS_TIMEOUT).returncode
         except subprocess.TimeoutExpired:
             code = "timeout"

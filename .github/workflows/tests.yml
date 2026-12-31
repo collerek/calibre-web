@@ -97,7 +97,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/cwt/target" "$RUNNER_TEMP/cwt/reports" calibre-web-test/test/outcome
           for i in $(seq "$WORKERS"); do
             python -m virtualenv -q "$RUNNER_TEMP/cwt/venv_$i"
-            "$RUNNER_TEMP/cwt/venv_$i/bin/python3" -m pip install -q coverage -r calibre-web/requirements.txt
+            "$RUNNER_TEMP/cwt/venv_$i/bin/python3" -m pip install -q coverage \
+              -r calibre-web/requirements.txt -r calibre-web/optional-requirements.txt
           done
           pip install -q coverage
           # Measure every Python process: Calibre-Web itself and tests which import its modules
