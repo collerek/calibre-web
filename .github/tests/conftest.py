@@ -30,9 +30,9 @@ def init(self, *args, **kwargs):
 def sleep(seconds):
     """Returns as soon as the browser is idle, the given time is the upper limit."""
     frame = sys._getframe(1)
-    if frame.f_code.co_name == "wait_for_reboot" and frame.f_back.f_code.co_name == "startup":
+    if seconds == 3 and frame.f_code.co_name == "wait_for_reboot" and frame.f_back.f_code.co_name == "startup":
         # There is no old process which has to stop first
-        return real_sleep(0.2)
+        return None
     caller = os.path.basename(frame.f_code.co_filename)
     if current["driver"] is None or seconds < 0.5 or not caller.startswith(("test_", "helper_ui")) \
             or current["file"].startswith(BACKGROUND):
