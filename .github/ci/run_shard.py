@@ -11,7 +11,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-CLASS_TIMEOUT = 45 * 60
+CLASS_TIMEOUT = 25 * 60
 TIMINGS = Path(__file__).with_name("timings.json")
 
 

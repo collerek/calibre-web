@@ -20,13 +20,17 @@ env:
 
 jobs:
   smoke:
-    name: Smoke (Python ${{ matrix.python }})
+    name: Smoke (Python ${{ matrix.python }}${{ matrix.extras && ', all requirements' || '' }})
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
         python: ["3.11", "3.12", "3.14", "3.15"]
+        extras: [false]
+        include:
+          - python: "3.12"
+            extras: true
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -34,12 +38,15 @@ jobs:
           python-version: ${{ matrix.python }}
           cache: pip
           cache-dependency-path: requirements.txt
-      - run: sudo apt-get update -q && sudo apt-get install -qy libmagic1
+      - run: sudo apt-get update -q && sudo apt-get install -qy libmagic1 libldap2-dev libsasl2-dev
       - run: pip install -q -r requirements.txt
+      - run: pip install -q -U -r optional-requirements.txt
+        if: matrix.extras
       - run: python .github/ci/smoke.py .
 
   browser:
     name: Browser tests ${{ matrix.shard }}
+    needs: smoke
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     strategy:
@@ -97,8 +104,11 @@ jobs:
           mkdir -p "$RUNNER_TEMP/cwt/target" "$RUNNER_TEMP/cwt/reports" calibre-web-test/test/outcome
           for i in $(seq "$WORKERS"); do
             python -m virtualenv -q "$RUNNER_TEMP/cwt/venv_$i"
-            "$RUNNER_TEMP/cwt/venv_$i/bin/python3" -m pip install -q coverage \
-              -r calibre-web/requirements.txt -r calibre-web/optional-requirements.txt
+            "$RUNNER_TEMP/cwt/venv_$i/bin/python3" -m pip install -q coverage -r calibre-web/requirements.txt
+            # In a second step, both files together end up with versions which don't start (#3783)
+            "$RUNNER_TEMP/cwt/venv_$i/bin/python3" -m pip install -q -U -r calibre-web/optional-requirements.txt
+            # The tests only support the tornado server
+            "$RUNNER_TEMP/cwt/venv_$i/bin/python3" -m pip uninstall -qy gevent
           done
           pip install -q coverage pytest
           # Measure every Python process: Calibre-Web itself and tests which import its modules
