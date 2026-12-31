@@ -71,11 +71,6 @@ jobs:
             libegl1 libopengl0 libxcb-cursor0 libxkbcommon0 libnss3
           # Calibre-Web reads PDF covers with ImageMagick, Ubuntu forbids that by default
           sudo sed -i '/pattern="PDF"/d' /etc/ImageMagick-6/policy.xml
-          # Bootstrap scrolls smoothly otherwise, and Selenium clicks before the page stands still
-          firefox_dir="$(dirname "$(readlink -f "$(command -v firefox)")")"
-          ls "$firefox_dir"
-          sudo mkdir -p "$firefox_dir/defaults/pref"
-          echo 'pref("ui.prefersReducedMotion", 1);' | sudo tee "$firefox_dir/defaults/pref/ci.js"
           firefox --version && geckodriver --version | head -1
       - name: Install Calibre and kepubify
         run: |
@@ -131,10 +126,11 @@ jobs:
           COVERAGE_PROCESS_START: ${{ github.workspace }}/calibre-web/.github/ci/coveragerc
           COVERAGE_FILE: ${{ runner.temp }}/coverage/data
           COVERAGE_CORE: sysmon
-          # Some tests start Firefox without the headless option, others need a large window
+          # Some tests start Firefox without the headless option. The window is taller than every page, because
+          # Selenium doesn't scroll to elements which are partly visible and then clicks on the edge of the window
           MOZ_HEADLESS: 1
           MOZ_HEADLESS_WIDTH: 1920
-          MOZ_HEADLESS_HEIGHT: 1080
+          MOZ_HEADLESS_HEIGHT: 3000
         run: |
           mkdir -p "$RUNNER_TEMP/coverage"
           python calibre-web/.github/ci/run_shard.py calibre-web-test/test \
