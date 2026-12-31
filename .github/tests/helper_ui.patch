@@ -1,8 +1,20 @@
 diff --git a/test/helper_ui.py b/test/helper_ui.py
-index 024c9c4..08d2979 100644
+index 024c9c4..5bbb195 100644
 --- a/test/helper_ui.py
 +++ b/test/helper_ui.py
-@@ -2144,6 +2144,23 @@ class ui_class():
+@@ -1553,7 +1553,10 @@ class ui_class():
+                 else:
+                     list_elements[index].click()
+         for key, element in order.items():
+-            self.check_element_on_page((By.ID, key)).click()
++            button = self.check_element_on_page((By.ID, key))
++            button.click()
++            # Don't read the books of the old page
++            WebDriverWait(self.driver, 10).until(EC.staleness_of(button))
+             if page in ["search", "shelf"]:
+                 books = self.get_shelf_books_displayed()
+             else:
+@@ -2144,6 +2147,23 @@ class ui_class():
                  return True
          return False
  
@@ -26,7 +38,7 @@ index 024c9c4..08d2979 100644
      def get_books_list(self, page=1):
          # get current page
          if not page == -1:
-@@ -2166,25 +2183,8 @@ class ui_class():
+@@ -2166,25 +2186,8 @@ class ui_class():
              else:
                  header_edit[cnt]['text'] = header_edit[cnt]['sort'].text.split('\n')[-1]
  
@@ -53,7 +65,7 @@ index 024c9c4..08d2979 100644
  
          ret['pagination'] = dict()
          if self.check_element_on_page((By.CLASS_NAME, "pagination")):
-@@ -2302,29 +2302,8 @@ class ui_class():
+@@ -2302,29 +2305,8 @@ class ui_class():
                  else:
                      header_edit[cnt]['text'] = header_edit[cnt]['sort'].text.split('\n')[-1]
  

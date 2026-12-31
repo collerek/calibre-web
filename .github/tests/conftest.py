@@ -4,14 +4,15 @@ import sys
 import time
 import traceback
 
+import helper_ui
 from _pytest.unittest import TestCaseFunction
 from selenium.common.exceptions import WebDriverException
 from selenium.webdriver import Firefox
 
 # Here an idle browser doesn't mean that the work in the background is finished
-BACKGROUND = ("test_backup", "test_cli", "test_ebook_convert", "test_email", "test_embed", "test_kobo_sync", "test_ldap",
-              "test_limiter", "test_logging", "test_register", "test_socket", "test_systemd", "test_thumbnail",
-              "test_updater", "test_user_load")
+BACKGROUND = ("test_backup", "test_cli", "test_ebook_convert", "test_edit_books_metadata", "test_email", "test_embed",
+              "test_kobo_sync_big", "test_limiter", "test_logging", "test_register", "test_socket", "test_systemd",
+              "test_thumbnail", "test_updater", "test_user_load")
 IDLE = """
 return document.readyState === 'complete' && !(window.jQuery && window.jQuery.active)
     && !document.getAnimations().some(a => a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity)
@@ -28,7 +29,11 @@ def init(self, *args, **kwargs):
 
 def sleep(seconds):
     """Returns as soon as the browser is idle, the given time is the upper limit."""
-    caller = os.path.basename(sys._getframe(1).f_code.co_filename)
+    frame = sys._getframe(1)
+    if frame.f_code.co_name == "wait_for_reboot" and frame.f_back.f_code.co_name == "startup":
+        # There is no old process which has to stop first
+        return real_sleep(0.2)
+    caller = os.path.basename(frame.f_code.co_filename)
     if current["driver"] is None or seconds < 0.5 or not caller.startswith(("test_", "helper_ui")) \
             or current["file"].startswith(BACKGROUND):
         return real_sleep(seconds)
@@ -58,6 +63,15 @@ def collect(method, attribute):
     setattr(TestCaseFunction, attribute, ())
 
 
+def check_element_on_page(cls, element, no_element=None, timeout=5):
+    if element[1] in ("flash_success", "flash_danger"):
+        # Several processes on one computer need more time until the message appears
+        timeout = max(timeout, 20)
+    return check_element(cls, element, no_element, timeout)
+
+
+check_element = helper_ui.ui_class.check_element_on_page.__func__
+helper_ui.ui_class.check_element_on_page = classmethod(check_element_on_page)
 collect("addFailure", "failures")
 collect("addError", "errors")
 collect("addSkip", "skipped")

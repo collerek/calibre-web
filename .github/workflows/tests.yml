@@ -47,6 +47,7 @@ jobs:
         with:
           path: |
             ~/programs
+            ~/.cache/pip
             ${{ runner.temp }}/cwt
           key: tests-${{ env.CALIBRE_VERSION }}-${{ hashFiles('calibre-web/*requirements.txt', 'calibre-web-test/test/requirements.txt', 'calibre-web/.github/workflows/tests.yml') }}
 
@@ -76,6 +77,8 @@ jobs:
             python -m venv "$RUNNER_TEMP/cwt/venv_$i"
             "$RUNNER_TEMP/cwt/venv_$i/bin/pip" install -q -r calibre-web/requirements.txt
           done
+          # Some tests install optional packages, keep the built ones
+          pip wheel -q -w "$RUNNER_TEMP/wheels" python-ldap python-Levenshtein -c calibre-web/optional-requirements.txt
 
       # Has to be saved before the tests, they install more packages
       - uses: actions/cache/save@v6
@@ -84,6 +87,7 @@ jobs:
         with:
           path: |
             ~/programs
+            ~/.cache/pip
             ${{ runner.temp }}/cwt
           key: ${{ steps.cache.outputs.cache-primary-key }}
 
@@ -103,7 +107,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/cwt/target" test_reports test/outcome
           # The only Google Drive test which isn't skipped without an account
           rm test/test_embed_metadata_gdrive.py
-          git apply "$GITHUB_WORKSPACE/calibre-web/.github/tests/faster-tables.patch"
+          git apply "$GITHUB_WORKSPACE/calibre-web/.github/tests/helper_ui.patch"
           cp ../calibre-web/.github/tests/conftest.py test/
           cd test && "$RUNNER_TEMP/cwt/tests/bin/python" -c "import helper_certificate as h; h.generate_ssl_testing_files()"
 
@@ -142,7 +146,7 @@ jobs:
           PIP_CONSTRAINT: ${{ github.workspace }}/calibre-web/optional-requirements.txt
         run: |
           for i in $(seq "$PROCESSES"); do
-            TEST_WORKER_ID=$i "$RUNNER_TEMP/cwt/tests/bin/python" -W ignore -m pytest -p no:cacheprovider -o python_files="test_*.py" \
+            TEST_WORKER_ID=$i "$RUNNER_TEMP/cwt/tests/bin/python" -W ignore -m pytest --rootdir . -p no:cacheprovider -o python_files="test_*.py" \
               --splits $((MACHINES * PROCESSES)) --group $((${{ matrix.machine }} * PROCESSES + i)) \
               --durations-path "$GITHUB_WORKSPACE/calibre-web/.github/tests/durations.json" \
               --reruns 1 --durations 5 --tb short --show-capture no -v --junitxml "../test_reports/$i.xml" \
