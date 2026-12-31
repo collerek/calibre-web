@@ -1389,9 +1389,6 @@ def edit_cc_data_value(book_id, book, c, to_save, cc_db_value, cc_string):
     elif c.datatype == 'datetime':
         try:
             to_save[cc_string] = datetime.strptime(to_save[cc_string], "%Y-%m-%d")
-            # The form only contains the day, keep the stored time if the day is unchanged
-            if cc_db_value and cc_db_value.date() == to_save[cc_string].date():
-                to_save[cc_string] = cc_db_value
         except ValueError:
             to_save[cc_string] = db.Books.DEFAULT_PUBDATE
 
