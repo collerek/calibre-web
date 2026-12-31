@@ -1,0 +1,15 @@
+[run]
+source_pkgs = cps
+parallel = true
+sigterm = true
+# Calibre-Web restarts itself with os.execl
+patch = execv
+omit = */cps.py
+
+[paths]
+cps =
+    cps
+    */cps
+
+[report]
+skip_empty = true

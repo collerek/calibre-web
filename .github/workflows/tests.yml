@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.10", "3.12", "3.14"]
+        python: ["3.11", "3.12", "3.14", "3.15"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -78,6 +78,16 @@ jobs:
           sudo mkdir -p /opt/kepubify
           sudo curl -fsSL -o /opt/kepubify/kepubify-linux-64bit "$KEPUBIFY"
           sudo chmod +x /opt/kepubify/kepubify-linux-64bit
+          # One test changes the permissions of the file
+          sudo chown -R "$USER" /opt/kepubify
+      - name: Start Samba share
+        run: |
+          sudo apt-get install -qy --no-install-recommends samba cifs-utils "linux-modules-extra-$(uname -r)"
+          sudo mkdir -p /srv/smb /mnt/smb && sudo chown "$USER" /srv/smb
+          printf '[lib]\npath = /srv/smb\nguest ok = yes\nread only = no\nforce user = %s\n' "$USER" \
+            | sudo tee -a /etc/samba/smb.conf > /dev/null
+          sudo systemctl restart smbd
+          sudo mount -t cifs //127.0.0.1/lib /mnt/smb -o "guest,uid=$(id -u),gid=$(id -g),iocharset=utf8,nobrl"
       - name: Install Python packages
         run: |
           # fs still needs pkg_resources, which newer setuptools versions don't contain
@@ -85,7 +95,13 @@ jobs:
           mkdir -p "$RUNNER_TEMP/cwt/target" "$RUNNER_TEMP/cwt/reports" calibre-web-test/test/outcome
           for i in $(seq "$WORKERS"); do
             python -m virtualenv -q "$RUNNER_TEMP/cwt/venv_$i"
-            "$RUNNER_TEMP/cwt/venv_$i/bin/python3" -m pip install -q -r calibre-web/requirements.txt
+            "$RUNNER_TEMP/cwt/venv_$i/bin/python3" -m pip install -q coverage -r calibre-web/requirements.txt
+          done
+          pip install -q coverage
+          # Measure every Python process: Calibre-Web itself and tests which import its modules
+          for python in python "$RUNNER_TEMP"/cwt/venv_*/bin/python3; do
+            echo "import coverage; coverage.process_startup()" \
+              > "$("$python" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')/coverage_start.pth"
           done
       - name: Configure tests
         working-directory: calibre-web-test/test
@@ -95,6 +111,8 @@ jobs:
             echo "TEST_BASE = '$RUNNER_TEMP/cwt/'"
             echo "RESOURCE_DIR = TEST_BASE + 'resources'"
             echo "REPORT_DIR = TEST_BASE + 'reports'"
+            echo "SMB_LIB = '/mnt/smb'"
+            echo "SPLIT_LIB = TEST_BASE + 'split'"
             echo "LOG_FILE_ENV = 'CWT_LOG_FILE'"
             echo "NUM_THUMBNAILS = 3"
           } >> config_test.py
@@ -102,14 +120,35 @@ jobs:
           sudo cp files/ca.cert.pem /usr/local/share/ca-certificates/calibre-web-test.crt
           sudo update-ca-certificates
       - name: Run tests
+        env:
+          COVERAGE_PROCESS_START: ${{ github.workspace }}/calibre-web/.github/ci/coveragerc
+          COVERAGE_FILE: ${{ runner.temp }}/coverage/data
+          COVERAGE_CORE: sysmon
+          # Some tests start Firefox without the headless option, others need a large window
+          MOZ_HEADLESS: 1
+          MOZ_HEADLESS_WIDTH: 1920
+          MOZ_HEADLESS_HEIGHT: 1080
+        run: |
+          mkdir -p "$RUNNER_TEMP/coverage"
+          python calibre-web/.github/ci/run_shard.py calibre-web-test/test \
+            ${{ matrix.shard }} "$SHARDS" "$WORKERS" results
+      - name: Combine coverage
+        if: always()
+        working-directory: calibre-web
         run: >
-          python calibre-web/.github/ci/run_shard.py calibre-web-test/test
-          ${{ matrix.shard }} "$SHARDS" "$WORKERS" results
+          coverage combine -q --rcfile=.github/ci/coveragerc
+          --data-file=../results/coverage.${{ matrix.shard }} "$RUNNER_TEMP"/coverage/data.*
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: results-${{ matrix.shard }}
           path: results
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: app-logs-${{ matrix.shard }}
+          path: calibre-web-test/test/outcome
           if-no-files-found: ignore
 
   summary:
@@ -125,3 +164,20 @@ jobs:
           pattern: results-*
           path: results
       - run: python3 .github/ci/summary.py results | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Coverage
+        if: always()
+        run: |
+          pip install -q coverage
+          export COVERAGE_RCFILE=.github/ci/coveragerc COVERAGE_FILE=coverage.all
+          coverage combine -q results/*/coverage.*
+          coverage html -q -d coverage-html
+          {
+            echo "### Coverage: $(coverage report --format=total) %"
+            coverage report --format=markdown --sort=-miss
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coverage-html
+          path: coverage-html
+          if-no-files-found: ignore

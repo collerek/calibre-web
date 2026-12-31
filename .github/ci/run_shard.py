@@ -18,6 +18,8 @@ TIMINGS = Path(__file__).with_name("timings.json")
 def find_classes(test_dir):
     """Yields (name, number of tests) without importing the modules."""
     for file in sorted(test_dir.glob("test_*.py")):
+        if "gdrive" in file.stem:  # needs a real Google account
+            continue
         for node in ast.parse(file.read_text(encoding="utf-8")).body:
             if isinstance(node, ast.ClassDef):
                 tests = sum(isinstance(n, ast.FunctionDef) and n.name.startswith("test") for n in node.body)
@@ -49,6 +51,10 @@ def run_class(name, test_dir, out_dir, worker):
     result = {"class": name, "exit": code, "seconds": round(time.monotonic() - start)}
     # unittest exits with 5 if every test was skipped
     print(f"{'ok' if code in (0, 5) else 'FAILED'} {name} {result['seconds']} s (exit {code})", flush=True)
+    if code not in (0, 5):
+        text = (out_dir / f"{name}.log").read_text(encoding="utf-8", errors="replace")
+        details = text[text.find("=" * 70):] if "=" * 70 in text else text[-3000:]
+        print(f"::group::Details of {name}\n{details[:20000]}\n::endgroup::", flush=True)
     return result
 
 
