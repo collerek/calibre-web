@@ -1725,6 +1725,11 @@ def show_book(book_id):
         entry = entries[0]
         entry.read_status = read_book == ub.ReadBook.STATUS_FINISHED
         entry.is_archived = archived_book
+        entry.read_date = None
+        if entry.read_status and not config.config_read_column:
+            entry.read_date = (ub.session.query(ub.ReadBook.last_time_finished_reading)
+                               .filter(ub.ReadBook.user_id == int(current_user.id), ub.ReadBook.book_id == book_id)
+                               .scalar())
         for lang_index in range(0, len(entry.languages)):
             entry.languages[lang_index].language_name = isoLanguages.get_language_name(get_locale(), entry.languages[
                 lang_index].lang_code)
