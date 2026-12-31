@@ -81,8 +81,10 @@ jobs:
           # One test changes the permissions of the file
           sudo chown -R "$USER" /opt/kepubify
       - name: Start Samba share
+        # Only one test class needs it
+        continue-on-error: true
         run: |
-          sudo apt-get install -qy --no-install-recommends samba cifs-utils "linux-modules-extra-$(uname -r)"
+          sudo apt-get install -qy --no-install-recommends samba cifs-utils
           sudo mkdir -p /srv/smb /mnt/smb && sudo chown "$USER" /srv/smb
           printf '[lib]\npath = /srv/smb\nguest ok = yes\nread only = no\nforce user = %s\n' "$USER" \
             | sudo tee -a /etc/samba/smb.conf > /dev/null
