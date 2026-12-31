@@ -150,10 +150,6 @@ msgstr "Nebyl zadán platný jazyk knih"
 msgid "Parameter not found"
 msgstr "Parametr nebyl nalezen"
 
-#: cps/admin.py
-msgid "Invalid Read Date Column"
-msgstr "Neplatný sloupec data přečtení"
-
 #: cps/admin.py:584
 msgid "Invalid Read Column"
 msgstr "Neplatný sloupec stavu přečtení"
@@ -3193,11 +3189,6 @@ msgstr "Motiv"
 #: cps/themes/standard/templates/config_view_edit.html:47
 msgid "Regular Expression for Ignoring Columns"
 msgstr "Regulární výraz pro ignorování sloupců"
-
-#: cps/themes/caliblur/templates/config_view_edit.html
-#: cps/themes/standard/templates/config_view_edit.html
-msgid "Link Read Date to Calibre Column"
-msgstr "Propojit datum přečtení se sloupcem Calibre"
 
 #: cps/themes/caliblur/templates/config_view_edit.html:51
 #: cps/themes/standard/templates/config_view_edit.html:51

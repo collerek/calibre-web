@@ -152,10 +152,6 @@ msgstr "មិនបានផ្តល់ភាសាសៀវភៅត្រឹ
 msgid "Parameter not found"
 msgstr "រកមិនឃើញប៉ារ៉ាម៉ែត្រ"
 
-#: cps/admin.py
-msgid "Invalid Read Date Column"
-msgstr "ជួរឈរកាលបរិច្ឆេទអានមិនត្រឹមត្រូវ"
-
 #: cps/admin.py:584
 msgid "Invalid Read Column"
 msgstr "ជួរឈរស្ថានភាពអានមិនត្រឹមត្រូវ"
@@ -3195,11 +3191,6 @@ msgstr "រចនាបថ"
 #: cps/themes/standard/templates/config_view_edit.html:47
 msgid "Regular Expression for Ignoring Columns"
 msgstr "Regular expression សម្រាប់រំលងជួរឈរ"
-
-#: cps/themes/caliblur/templates/config_view_edit.html
-#: cps/themes/standard/templates/config_view_edit.html
-msgid "Link Read Date to Calibre Column"
-msgstr "ភ្ជាប់កាលបរិច្ឆេទអានទៅជួរឈររបស់ Calibre"
 
 #: cps/themes/caliblur/templates/config_view_edit.html:51
 #: cps/themes/standard/templates/config_view_edit.html:51

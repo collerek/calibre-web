@@ -147,10 +147,6 @@ msgstr "Aucune langue de livre valide donnée"
 msgid "Parameter not found"
 msgstr "Paramètre introuvable"
 
-#: cps/admin.py
-msgid "Invalid Read Date Column"
-msgstr "Colonne de date de lecture non valide"
-
 #: cps/admin.py:584
 msgid "Invalid Read Column"
 msgstr "Colonne de lecture non valide"
@@ -3190,11 +3186,6 @@ msgstr "Thème"
 #: cps/themes/standard/templates/config_view_edit.html:47
 msgid "Regular Expression for Ignoring Columns"
 msgstr "Expression régulière à utiliser pour filtrer les colonnes"
-
-#: cps/themes/caliblur/templates/config_view_edit.html
-#: cps/themes/standard/templates/config_view_edit.html
-msgid "Link Read Date to Calibre Column"
-msgstr "Lier la date de lecture à une colonne Calibre"
 
 #: cps/themes/caliblur/templates/config_view_edit.html:51
 #: cps/themes/standard/templates/config_view_edit.html:51

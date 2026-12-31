@@ -151,10 +151,6 @@ msgstr "제공된 책의 언어가 올바르지 않습니다."
 msgid "Parameter not found"
 msgstr "매개변수를 찾을 수 없습니다."
 
-#: cps/admin.py
-msgid "Invalid Read Date Column"
-msgstr "읽은 날짜 열이 올바르지 않습니다."
-
 #: cps/admin.py:584
 msgid "Invalid Read Column"
 msgstr "읽음 상태가 올바르지 않습니다."
@@ -3194,11 +3190,6 @@ msgstr "테마"
 #: cps/themes/standard/templates/config_view_edit.html:47
 msgid "Regular Expression for Ignoring Columns"
 msgstr "무시할 항목 정규식"
-
-#: cps/themes/caliblur/templates/config_view_edit.html
-#: cps/themes/standard/templates/config_view_edit.html
-msgid "Link Read Date to Calibre Column"
-msgstr "읽은 날짜를 Calibre 열에 연결"
 
 #: cps/themes/caliblur/templates/config_view_edit.html:51
 #: cps/themes/standard/templates/config_view_edit.html:51

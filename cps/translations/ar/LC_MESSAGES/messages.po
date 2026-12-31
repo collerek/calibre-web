@@ -151,10 +151,6 @@ msgstr "لم يتم تقديم لغة الكتاب الصالحة"
 msgid "Parameter not found"
 msgstr "لم يتم العثور على المُتغير"
 
-#: cps/admin.py
-msgid "Invalid Read Date Column"
-msgstr "عمود تاريخ القراءة غير صالح"
-
 #: cps/admin.py:584
 msgid "Invalid Read Column"
 msgstr "عمود قراءة خاطئ"
@@ -3194,11 +3190,6 @@ msgstr "السمة"
 #: cps/themes/standard/templates/config_view_edit.html:47
 msgid "Regular Expression for Ignoring Columns"
 msgstr "تعبير عادي لتجاهل الأعمدة"
-
-#: cps/themes/caliblur/templates/config_view_edit.html
-#: cps/themes/standard/templates/config_view_edit.html
-msgid "Link Read Date to Calibre Column"
-msgstr "ربط تاريخ القراءة بعمود Calibre"
 
 #: cps/themes/caliblur/templates/config_view_edit.html:51
 #: cps/themes/standard/templates/config_view_edit.html:51

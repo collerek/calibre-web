@@ -151,10 +151,6 @@ msgstr "Nebolo poskytnuté platné jazykové nastavenie pre knihu"
 msgid "Parameter not found"
 msgstr "Parameter sa nenašiel"
 
-#: cps/admin.py
-msgid "Invalid Read Date Column"
-msgstr "Neplatný stĺpec dátumu prečítania"
-
 #: cps/admin.py:584
 msgid "Invalid Read Column"
 msgstr "Neplatný stĺpec na čítanie"
@@ -3194,11 +3190,6 @@ msgstr "Téma"
 #: cps/themes/standard/templates/config_view_edit.html:47
 msgid "Regular Expression for Ignoring Columns"
 msgstr "Regulárny výraz pre ignorované stĺpce"
-
-#: cps/themes/caliblur/templates/config_view_edit.html
-#: cps/themes/standard/templates/config_view_edit.html
-msgid "Link Read Date to Calibre Column"
-msgstr "Prepojiť dátum prečítania so stĺpcom Calibre"
 
 #: cps/themes/caliblur/templates/config_view_edit.html:51
 #: cps/themes/standard/templates/config_view_edit.html:51

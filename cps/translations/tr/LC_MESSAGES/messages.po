@@ -151,10 +151,6 @@ msgstr "Geçerli bir kitap dili belirtilmedi"
 msgid "Parameter not found"
 msgstr "Parametre bulunamadı"
 
-#: cps/admin.py
-msgid "Invalid Read Date Column"
-msgstr "Geçersiz okunma tarihi sütunu"
-
 #: cps/admin.py:584
 msgid "Invalid Read Column"
 msgstr "Geçersiz okuma durumu sütunu"
@@ -3194,11 +3190,6 @@ msgstr "Tema"
 #: cps/themes/standard/templates/config_view_edit.html:47
 msgid "Regular Expression for Ignoring Columns"
 msgstr "Yoksayılacak sütunlar için düzenli ifade"
-
-#: cps/themes/caliblur/templates/config_view_edit.html
-#: cps/themes/standard/templates/config_view_edit.html
-msgid "Link Read Date to Calibre Column"
-msgstr "Okunma tarihini Calibre sütununa bağla"
 
 #: cps/themes/caliblur/templates/config_view_edit.html:51
 #: cps/themes/standard/templates/config_view_edit.html:51

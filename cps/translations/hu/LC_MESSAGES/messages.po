@@ -151,10 +151,6 @@ msgstr "Nincs megadva érvényes könyvnyelv"
 msgid "Parameter not found"
 msgstr "A paraméter nem található"
 
-#: cps/admin.py
-msgid "Invalid Read Date Column"
-msgstr "Érvénytelen elolvasási dátum oszlop"
-
 #: cps/admin.py:584
 msgid "Invalid Read Column"
 msgstr "Érvénytelen olvasottsági oszlop"
@@ -3194,11 +3190,6 @@ msgstr "Téma"
 #: cps/themes/standard/templates/config_view_edit.html:47
 msgid "Regular Expression for Ignoring Columns"
 msgstr "Reguláris kifejezés oszlopok kihagyásához"
-
-#: cps/themes/caliblur/templates/config_view_edit.html
-#: cps/themes/standard/templates/config_view_edit.html
-msgid "Link Read Date to Calibre Column"
-msgstr "Elolvasás dátumának hozzárendelése Calibre oszlophoz"
 
 #: cps/themes/caliblur/templates/config_view_edit.html:51
 #: cps/themes/standard/templates/config_view_edit.html:51

@@ -150,10 +150,6 @@ msgstr ""
 msgid "Parameter not found"
 msgstr ""
 
-#: cps/admin.py
-msgid "Invalid Read Date Column"
-msgstr ""
-
 #: cps/admin.py:584
 msgid "Invalid Read Column"
 msgstr ""
@@ -3192,11 +3188,6 @@ msgstr ""
 #: cps/themes/caliblur/templates/config_view_edit.html:47
 #: cps/themes/standard/templates/config_view_edit.html:47
 msgid "Regular Expression for Ignoring Columns"
-msgstr ""
-
-#: cps/themes/caliblur/templates/config_view_edit.html
-#: cps/themes/standard/templates/config_view_edit.html
-msgid "Link Read Date to Calibre Column"
 msgstr ""
 
 #: cps/themes/caliblur/templates/config_view_edit.html:51
