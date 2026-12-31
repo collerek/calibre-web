@@ -1,0 +1,127 @@
+name: Tests
+
+on:
+  push:
+    branches: [ci-trial]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TEST_REPO_REF: 2bc0af888050a5a255148852d5108d0e32d1b4c0
+  KEPUBIFY: https://github.com/pgaskin/kepubify/releases/download/v5.1.0/kepubify-linux-64bit
+  SHARDS: 12
+  WORKERS: 2
+
+jobs:
+  smoke:
+    name: Smoke (Python ${{ matrix.python }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: sudo apt-get update -q && sudo apt-get install -qy libmagic1
+      - run: pip install -q -r requirements.txt
+      - run: python .github/ci/smoke.py .
+
+  browser:
+    name: Browser tests ${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: calibre-web
+      - uses: actions/checkout@v7
+        with:
+          repository: OzzieIsaacs/calibre-web-test
+          ref: ${{ env.TEST_REPO_REF }}
+          path: calibre-web-test
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            calibre-web/*requirements.txt
+            calibre-web-test/test/requirements.txt
+      - name: Install system packages
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy --no-install-recommends imagemagick libmagickwand-dev ghostscript libmagic1 \
+            libldap2-dev libsasl2-dev libcurl4-openssl-dev libssl-dev unrar \
+            libegl1 libopengl0 libxcb-cursor0 libxkbcommon0 libnss3
+          # Calibre-Web reads PDF covers with ImageMagick, Ubuntu forbids that by default
+          sudo sed -i '/pattern="PDF"/d' /etc/ImageMagick-6/policy.xml
+          firefox --version && geckodriver --version | head -1
+      - name: Install Calibre and kepubify
+        run: |
+          curl -fsSL https://download.calibre-ebook.com/linux-installer.sh | sudo sh /dev/stdin
+          sudo mkdir -p /opt/kepubify
+          sudo curl -fsSL -o /opt/kepubify/kepubify-linux-64bit "$KEPUBIFY"
+          sudo chmod +x /opt/kepubify/kepubify-linux-64bit
+      - name: Install Python packages
+        run: |
+          # fs still needs pkg_resources, which newer setuptools versions don't contain
+          pip install -q -r calibre-web-test/test/requirements.txt "setuptools<81"
+          mkdir -p "$RUNNER_TEMP/cwt/target" "$RUNNER_TEMP/cwt/reports" calibre-web-test/test/outcome
+          for i in $(seq "$WORKERS"); do
+            python -m virtualenv -q "$RUNNER_TEMP/cwt/venv_$i"
+            "$RUNNER_TEMP/cwt/venv_$i/bin/python3" -m pip install -q -r calibre-web/requirements.txt
+          done
+      - name: Configure tests
+        working-directory: calibre-web-test/test
+        run: |
+          cp config_files/config_test.py .
+          {
+            echo "TEST_BASE = '$RUNNER_TEMP/cwt/'"
+            echo "RESOURCE_DIR = TEST_BASE + 'resources'"
+            echo "REPORT_DIR = TEST_BASE + 'reports'"
+            echo "LOG_FILE_ENV = 'CWT_LOG_FILE'"
+            echo "NUM_THUMBNAILS = 3"
+          } >> config_test.py
+          python -c "from helper_certificate import generate_ssl_testing_files as g; g()"
+          sudo cp files/ca.cert.pem /usr/local/share/ca-certificates/calibre-web-test.crt
+          sudo update-ca-certificates
+      - name: Run tests
+        run: >
+          python calibre-web/.github/ci/run_shard.py calibre-web-test/test
+          ${{ matrix.shard }} "$SHARDS" "$WORKERS" results
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: results-${{ matrix.shard }}
+          path: results
+          if-no-files-found: ignore
+
+  summary:
+    name: Summary
+    needs: browser
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: results-*
+          path: results
+      - run: python3 .github/ci/summary.py results | tee -a "$GITHUB_STEP_SUMMARY"
