@@ -152,9 +152,10 @@ jobs:
               >> "outcome/pytest-$1.log" 2>&1
           }
           part() {
+            local code=0
             run "$1" "" --splits $((MACHINES * PROCESSES)) --group $((${{ matrix.machine }} * PROCESSES + $1)) \
-              --durations-path "$GITHUB_WORKSPACE/calibre-web/.github/tests/durations.json"
-            case $? in
+              --durations-path "$GITHUB_WORKSPACE/calibre-web/.github/tests/durations.json" || code=$?
+            case $code in
               # Some tests depend on the speed of the computer, give them a second chance with a new Calibre-Web
               1) run "$1" -again --last-failed --last-failed-no-failures none ;;
               # 5: no tests left for the last process
