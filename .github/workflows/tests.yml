@@ -100,7 +100,7 @@ jobs:
             "$RUNNER_TEMP/cwt/venv_$i/bin/python3" -m pip install -q coverage \
               -r calibre-web/requirements.txt -r calibre-web/optional-requirements.txt
           done
-          pip install -q coverage
+          pip install -q coverage pytest
           # Measure every Python process: Calibre-Web itself and tests which import its modules
           for python in python "$RUNNER_TEMP"/cwt/venv_*/bin/python3; do
             echo "import coverage; coverage.process_startup()" \
@@ -109,7 +109,8 @@ jobs:
       - name: Configure tests
         working-directory: calibre-web-test/test
         run: |
-          cp config_files/config_test.py .
+          git -C .. apply "$GITHUB_WORKSPACE/calibre-web/.github/ci/faster-tables.patch"
+          cp ../../calibre-web/.github/ci/conftest.py config_files/config_test.py .
           {
             echo "TEST_BASE = '$RUNNER_TEMP/cwt/'"
             echo "RESOURCE_DIR = TEST_BASE + 'resources'"

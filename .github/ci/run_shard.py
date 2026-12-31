@@ -13,12 +13,6 @@ from pathlib import Path
 
 CLASS_TIMEOUT = 45 * 60
 TIMINGS = Path(__file__).with_name("timings.json")
-# All optional requirements are installed, so the tests must not add and uninstall them for single classes
-RUN_TESTS = """
-import unittest, helper_func
-helper_func.add_dependency = helper_func.remove_dependency = lambda *args, **kwargs: None
-unittest.main(module=None)
-"""
 
 
 def find_classes(test_dir):
@@ -47,19 +41,21 @@ def split(classes, shards):
 
 def run_class(name, test_dir, out_dir, worker):
     env = {**os.environ, "TEST_WORKER_ID": str(worker), "TESTRUN": "1", "PYTHONUNBUFFERED": "1"}
+    module, test_class = name.split(".")
+    command = [sys.executable, "-W", "ignore", "-m", "pytest", "-v", "-p", "no:cacheprovider", "--tb=short",
+               "--show-capture=no", f"--junitxml={out_dir / name}.xml", f"{module}.py::{test_class}"]
     start = time.monotonic()
     with open(out_dir / f"{name}.log", "w", encoding="utf-8") as log:
         try:
-            code = subprocess.run([sys.executable, "-W", "ignore", "-c", RUN_TESTS, "-v", name], cwd=test_dir, env=env,
+            code = subprocess.run(command, cwd=test_dir, env=env,
                                   stdout=log, stderr=subprocess.STDOUT, timeout=CLASS_TIMEOUT).returncode
         except subprocess.TimeoutExpired:
             code = "timeout"
     result = {"class": name, "exit": code, "seconds": round(time.monotonic() - start)}
-    # unittest exits with 5 if every test was skipped
-    print(f"{'ok' if code in (0, 5) else 'FAILED'} {name} {result['seconds']} s (exit {code})", flush=True)
-    if code not in (0, 5):
+    print(f"{'ok' if code == 0 else 'FAILED'} {name} {result['seconds']} s (exit {code})", flush=True)
+    if code != 0:
         text = (out_dir / f"{name}.log").read_text(encoding="utf-8", errors="replace")
-        details = text[text.find("=" * 70):] if "=" * 70 in text else text[-3000:]
+        details = text[text.find("= FAILURES ="):] if "= FAILURES =" in text else text[-5000:]
         print(f"::group::Details of {name}\n{details[:20000]}\n::endgroup::", flush=True)
     return result
 
@@ -73,7 +69,7 @@ def main():
     with ThreadPoolExecutor(workers) as pool:
         results = list(pool.map(lambda job: run_class(job[1], test_dir, out_dir, job[0]), enumerate(names)))
     (out_dir / f"shard-{shard}.json").write_text(json.dumps(results, indent=1))
-    sys.exit(any(result["exit"] not in (0, 5) for result in results))
+    sys.exit(any(result["exit"] != 0 for result in results))
 
 
 if __name__ == "__main__":
