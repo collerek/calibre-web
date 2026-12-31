@@ -71,6 +71,11 @@ jobs:
             libegl1 libopengl0 libxcb-cursor0 libxkbcommon0 libnss3
           # Calibre-Web reads PDF covers with ImageMagick, Ubuntu forbids that by default
           sudo sed -i '/pattern="PDF"/d' /etc/ImageMagick-6/policy.xml
+          # Bootstrap scrolls smoothly otherwise, and Selenium clicks before the page stands still
+          firefox_dir="$(dirname "$(readlink -f "$(command -v firefox)")")"
+          ls "$firefox_dir"
+          sudo mkdir -p "$firefox_dir/defaults/pref"
+          echo 'pref("ui.prefersReducedMotion", 1);' | sudo tee "$firefox_dir/defaults/pref/ci.js"
           firefox --version && geckodriver --version | head -1
       - name: Install Calibre and kepubify
         run: |
