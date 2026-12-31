@@ -8,6 +8,7 @@ import helper_ui
 from _pytest.unittest import TestCaseFunction
 from selenium.common.exceptions import WebDriverException
 from selenium.webdriver import Firefox
+from selenium.webdriver.common.by import By
 
 # Here an idle browser doesn't mean that the work in the background is finished
 BACKGROUND = ("test_backup", "test_cli", "test_ebook_convert", "test_edit_books_metadata", "test_email", "test_embed",
@@ -65,8 +66,8 @@ def collect(method, attribute):
 
 def check_element_on_page(cls, element, no_element=None, timeout=5):
     if element[1] in ("flash_success", "flash_danger"):
-        # Several processes on one computer need more time until the message appears
-        timeout = max(timeout, 20)
+        # Several processes on one computer need more time until a message appears
+        check_element(cls, (By.CSS_SELECTOR, "#flash_success, #flash_danger"), no_element, max(timeout, 20))
     return check_element(cls, element, no_element, timeout)
 
 

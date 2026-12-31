@@ -49,7 +49,7 @@ jobs:
             ~/programs
             ~/.cache/pip
             ${{ runner.temp }}/cwt
-          key: tests-${{ env.CALIBRE_VERSION }}-${{ hashFiles('calibre-web/*requirements.txt', 'calibre-web-test/test/requirements.txt', 'calibre-web/.github/workflows/tests.yml') }}
+          key: tests-${{ env.CALIBRE_VERSION }}-${{ hashFiles('calibre-web/*requirements.txt', 'calibre-web-test/test/requirements.txt') }}-1
 
       - name: Install programs
         run: |
@@ -72,7 +72,7 @@ jobs:
           chmod +x ~/programs/kepubify/kepubify-linux-64bit
           python -m venv "$RUNNER_TEMP/cwt/tests"
           "$RUNNER_TEMP/cwt/tests/bin/pip" install -q -r calibre-web-test/test/requirements.txt "setuptools<81" \
-            pytest pytest-split pytest-rerunfailures
+            pytest pytest-split
           for i in $(seq "$PROCESSES"); do
             python -m venv "$RUNNER_TEMP/cwt/venv_$i"
             "$RUNNER_TEMP/cwt/venv_$i/bin/pip" install -q -r calibre-web/requirements.txt
@@ -145,19 +145,31 @@ jobs:
           # The tests install optional packages without a version, e.g. Flask-SimpleLDAP 3 isn't supported
           PIP_CONSTRAINT: ${{ github.workspace }}/calibre-web/optional-requirements.txt
         run: |
+          run() {
+            TEST_WORKER_ID=$1 "$RUNNER_TEMP/cwt/tests/bin/python" -W ignore -m pytest --rootdir . \
+              -o cache_dir="$RUNNER_TEMP/pytest-$1" -o python_files="test_*.py" \
+              --durations 5 --tb short --show-capture no -v --junitxml "../test_reports/$1$2.xml" "${@:3}" \
+              >> "outcome/pytest-$1.log" 2>&1
+          }
+          part() {
+            run "$1" "" --splits $((MACHINES * PROCESSES)) --group $((${{ matrix.machine }} * PROCESSES + $1)) \
+              --durations-path "$GITHUB_WORKSPACE/calibre-web/.github/tests/durations.json"
+            case $? in
+              # Some tests depend on the speed of the computer, give them a second chance with a new Calibre-Web
+              1) run "$1" -again --last-failed --last-failed-no-failures none ;;
+              # 5: no tests left for the last process
+              0 | 5) ;;
+              *) return 1 ;;
+            esac
+          }
           for i in $(seq "$PROCESSES"); do
-            TEST_WORKER_ID=$i "$RUNNER_TEMP/cwt/tests/bin/python" -W ignore -m pytest --rootdir . -p no:cacheprovider -o python_files="test_*.py" \
-              --splits $((MACHINES * PROCESSES)) --group $((${{ matrix.machine }} * PROCESSES + i)) \
-              --durations-path "$GITHUB_WORKSPACE/calibre-web/.github/tests/durations.json" \
-              --reruns 1 --durations 5 --tb short --show-capture no -v --junitxml "../test_reports/$i.xml" \
-              > "outcome/pytest-$i.log" 2>&1 &
+            part "$i" &
             pids+=($!)
           done
           for pid in "${pids[@]}"; do
-            # 5: no tests left for the last process
-            wait "$pid" || [ $? = 5 ] || failed=1
+            wait "$pid" || failed=1
           done
-          grep -hE "PASSED|FAILED|ERROR|RERUN|SKIPPED|^E  |=====|^[0-9.]+s " outcome/pytest-*.log
+          grep -hE "PASSED|FAILED|ERROR|SKIPPED|^E  |=====|^[0-9.]+s " outcome/pytest-*.log
           exit "${failed:-0}"
 
       - uses: actions/upload-artifact@v7
