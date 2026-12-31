@@ -352,9 +352,8 @@ def get_read_date():
                      .correlate(db.Books).limit(1).scalar_subquery())
     if not config.config_read_column:
         dates.append(ub.ReadBook.last_time_finished_reading)
-    if len(dates) > 1:
-        return coalesce(*dates)
-    return dates[0] if dates else None
+    # SQLite's coalesce needs at least two arguments
+    return coalesce(*dates, None) if dates else None
 
 
 def get_sort_function(sort_param, data):
@@ -1743,16 +1742,15 @@ def show_book(book_id):
         entry.read_date = None
         read_date = get_read_date()
         if entry.read_status and read_date is not None:
-            entry.read_date = (calibre_db.session.query(read_date).select_from(db.Books)
-                               .outerjoin(ub.ReadBook, and_(ub.ReadBook.user_id == int(current_user.id),
-                                                            ub.ReadBook.book_id == db.Books.id))
-                               .filter(db.Books.id == book_id).scalar())
+            entry.read_date = (calibre_db.generate_linked_query(config.config_read_column, db.Books)
+                               .filter(db.Books.id == book_id).with_entities(read_date).scalar())
         for lang_index in range(0, len(entry.languages)):
             entry.languages[lang_index].language_name = isoLanguages.get_language_name(get_locale(), entry.languages[
                 lang_index].lang_code)
-        # The linked read date is already shown as read date
-        cc = [c for c in calibre_db.get_cc_columns(config, filter_config_custom_read=True)
-              if c.id != config.config_read_date_column]
+        cc = calibre_db.get_cc_columns(config, filter_config_custom_read=True)
+        if entry.read_date:
+            # The linked column is already shown as read date
+            cc = [c for c in cc if c.id != config.config_read_date_column]
         book_in_shelves = []
         shelves = ub.session.query(ub.BookShelf).filter(ub.BookShelf.book_id == book_id).all()
         for sh in shelves:

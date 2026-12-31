@@ -287,6 +287,8 @@ def view_configuration():
         .filter(and_(db.CustomColumns.datatype == 'bool', db.CustomColumns.mark_for_delete == 0)).all()
     read_date_columns = calibre_db.session.query(db.CustomColumns) \
         .filter(and_(db.CustomColumns.datatype == 'datetime', db.CustomColumns.mark_for_delete == 0)).all()
+    # Columns created since the last start can't be used before a restart
+    read_date_columns = [c for c in read_date_columns if c.id in db.cc_classes]
     restrict_columns = calibre_db.session.query(db.CustomColumns) \
         .filter(and_(db.CustomColumns.datatype == 'text', db.CustomColumns.mark_for_delete == 0)).all()
     languages = calibre_db.speaking_language()
