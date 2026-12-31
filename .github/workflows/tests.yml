@@ -142,7 +142,7 @@ jobs:
           PIP_CONSTRAINT: ${{ github.workspace }}/calibre-web/optional-requirements.txt
         run: |
           for i in $(seq "$PROCESSES"); do
-            TEST_WORKER_ID=$i "$RUNNER_TEMP/cwt/tests/bin/python" -W ignore -m pytest -p no:cacheprovider \
+            TEST_WORKER_ID=$i "$RUNNER_TEMP/cwt/tests/bin/python" -W ignore -m pytest -p no:cacheprovider -o python_files="test_*.py" \
               --splits $((MACHINES * PROCESSES)) --group $((${{ matrix.machine }} * PROCESSES + i)) \
               --durations-path "$GITHUB_WORKSPACE/calibre-web/.github/tests/durations.json" \
               --reruns 1 --durations 5 --tb short --show-capture no -v --junitxml "../test_reports/$i.xml" \
