@@ -3571,6 +3571,16 @@ msgstr "Urutkan penulis dalam urutan abjad"
 msgid "Sort authors in reverse alphabetical order"
 msgstr "Urutkan penulis dalam urutan abjad terbalik"
 
+#: cps/themes/caliblur/templates/index.html
+#: cps/themes/standard/templates/index.html
+msgid "Sort according to read date, newest first"
+msgstr "Urutkan menurut tanggal selesai dibaca, yang terbaru dulu"
+
+#: cps/themes/caliblur/templates/index.html
+#: cps/themes/standard/templates/index.html
+msgid "Sort according to read date, oldest first"
+msgstr "Urutkan menurut tanggal selesai dibaca, yang terlama dulu"
+
 #: cps/themes/caliblur/templates/index.html:80
 #: cps/themes/caliblur/templates/search.html:52
 #: cps/themes/caliblur/templates/shelf.html:36

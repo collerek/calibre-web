@@ -3571,6 +3571,16 @@ msgstr "فرز المؤلفين ترتيب أبجدي"
 msgid "Sort authors in reverse alphabetical order"
 msgstr "فرز المؤلفين ترتيب أبججدي عكسي"
 
+#: cps/themes/caliblur/templates/index.html
+#: cps/themes/standard/templates/index.html
+msgid "Sort according to read date, newest first"
+msgstr "الفرز حسب تاريخ القراءة، الأحدث أولاً"
+
+#: cps/themes/caliblur/templates/index.html
+#: cps/themes/standard/templates/index.html
+msgid "Sort according to read date, oldest first"
+msgstr "الفرز حسب تاريخ القراءة، الأقدم أولاً"
+
 #: cps/themes/caliblur/templates/index.html:80
 #: cps/themes/caliblur/templates/search.html:52
 #: cps/themes/caliblur/templates/shelf.html:36

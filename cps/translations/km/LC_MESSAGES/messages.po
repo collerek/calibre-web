@@ -3572,6 +3572,16 @@ msgstr "តម្រៀបអ្នកនិពន្ធតាមអក្ខរ
 msgid "Sort authors in reverse alphabetical order"
 msgstr "តម្រៀបអ្នកនិពន្ធតាមអក្ខរក្រមបញ្ច្រាស"
 
+#: cps/themes/caliblur/templates/index.html
+#: cps/themes/standard/templates/index.html
+msgid "Sort according to read date, newest first"
+msgstr "តម្រៀបតាមកាលបរិច្ឆេទអាន ថ្មីបំផុតមុន"
+
+#: cps/themes/caliblur/templates/index.html
+#: cps/themes/standard/templates/index.html
+msgid "Sort according to read date, oldest first"
+msgstr "តម្រៀបតាមកាលបរិច្ឆេទអាន ចាស់បំផុតមុន"
+
 #: cps/themes/caliblur/templates/index.html:80
 #: cps/themes/caliblur/templates/search.html:52
 #: cps/themes/caliblur/templates/shelf.html:36

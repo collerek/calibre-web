@@ -3570,6 +3570,16 @@ msgstr "Впорядкувати авторів у порядку абетки, 
 msgid "Sort authors in reverse alphabetical order"
 msgstr "Впорядкувати авторів у порядку абетки, Я-А"
 
+#: cps/themes/caliblur/templates/index.html
+#: cps/themes/standard/templates/index.html
+msgid "Sort according to read date, newest first"
+msgstr "Впорядкувати за датою прочитання, спершу новіші"
+
+#: cps/themes/caliblur/templates/index.html
+#: cps/themes/standard/templates/index.html
+msgid "Sort according to read date, oldest first"
+msgstr "Впорядкувати за датою прочитання, спершу старіші"
+
 #: cps/themes/caliblur/templates/index.html:80
 #: cps/themes/caliblur/templates/search.html:52
 #: cps/themes/caliblur/templates/shelf.html:36

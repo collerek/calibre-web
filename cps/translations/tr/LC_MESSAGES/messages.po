@@ -3571,6 +3571,16 @@ msgstr "Yazarları alfabetik sırala"
 msgid "Sort authors in reverse alphabetical order"
 msgstr "Yazarları ters alfabetik sırala"
 
+#: cps/themes/caliblur/templates/index.html
+#: cps/themes/standard/templates/index.html
+msgid "Sort according to read date, newest first"
+msgstr "Okunma tarihine göre sırala, önce en yeni"
+
+#: cps/themes/caliblur/templates/index.html
+#: cps/themes/standard/templates/index.html
+msgid "Sort according to read date, oldest first"
+msgstr "Okunma tarihine göre sırala, önce en eski"
+
 #: cps/themes/caliblur/templates/index.html:80
 #: cps/themes/caliblur/templates/search.html:52
 #: cps/themes/caliblur/templates/shelf.html:36

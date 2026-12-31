@@ -3570,6 +3570,16 @@ msgstr "Ταξινόμηση συγγραφέων με αλφαβητική σε
 msgid "Sort authors in reverse alphabetical order"
 msgstr "Ταξινόμηση συγγραφέων με αντίστροφη αλφαβητική σειρά"
 
+#: cps/themes/caliblur/templates/index.html
+#: cps/themes/standard/templates/index.html
+msgid "Sort according to read date, newest first"
+msgstr "Ταξινόμηση κατά ημερομηνία ανάγνωσης, πρώτα τα νεότερα"
+
+#: cps/themes/caliblur/templates/index.html
+#: cps/themes/standard/templates/index.html
+msgid "Sort according to read date, oldest first"
+msgstr "Ταξινόμηση κατά ημερομηνία ανάγνωσης, πρώτα τα παλαιότερα"
+
 #: cps/themes/caliblur/templates/index.html:80
 #: cps/themes/caliblur/templates/search.html:52
 #: cps/themes/caliblur/templates/shelf.html:36

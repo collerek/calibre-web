@@ -3571,6 +3571,16 @@ msgstr "Järjestä kirjoittajat aakkosjärjestykseen"
 msgid "Sort authors in reverse alphabetical order"
 msgstr "Järjestä kirjoittajat käänteiseen aakkosjärjestykseen"
 
+#: cps/themes/caliblur/templates/index.html
+#: cps/themes/standard/templates/index.html
+msgid "Sort according to read date, newest first"
+msgstr "Järjestä lukupäivän mukaan, uusin ensin"
+
+#: cps/themes/caliblur/templates/index.html
+#: cps/themes/standard/templates/index.html
+msgid "Sort according to read date, oldest first"
+msgstr "Järjestä lukupäivän mukaan, vanhin ensin"
+
 #: cps/themes/caliblur/templates/index.html:80
 #: cps/themes/caliblur/templates/search.html:52
 #: cps/themes/caliblur/templates/shelf.html:36

@@ -3572,6 +3572,16 @@ msgstr "Sortera författare i alfabetisk ordning"
 msgid "Sort authors in reverse alphabetical order"
 msgstr "Sortera författare i omvänd alfabetisk ordning"
 
+#: cps/themes/caliblur/templates/index.html
+#: cps/themes/standard/templates/index.html
+msgid "Sort according to read date, newest first"
+msgstr "Sortera efter läsdatum, nyast först"
+
+#: cps/themes/caliblur/templates/index.html
+#: cps/themes/standard/templates/index.html
+msgid "Sort according to read date, oldest first"
+msgstr "Sortera efter läsdatum, äldsta först"
+
 #: cps/themes/caliblur/templates/index.html:80
 #: cps/themes/caliblur/templates/search.html:52
 #: cps/themes/caliblur/templates/shelf.html:36

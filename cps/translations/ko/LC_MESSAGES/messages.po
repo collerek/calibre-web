@@ -3571,6 +3571,16 @@ msgstr "저자명 오름차순 정렬"
 msgid "Sort authors in reverse alphabetical order"
 msgstr "저자명 내림차순 정렬"
 
+#: cps/themes/caliblur/templates/index.html
+#: cps/themes/standard/templates/index.html
+msgid "Sort according to read date, newest first"
+msgstr "읽은 날짜 최신순"
+
+#: cps/themes/caliblur/templates/index.html
+#: cps/themes/standard/templates/index.html
+msgid "Sort according to read date, oldest first"
+msgstr "읽은 날짜 오래된 순"
+
 #: cps/themes/caliblur/templates/index.html:80
 #: cps/themes/caliblur/templates/search.html:52
 #: cps/themes/caliblur/templates/shelf.html:36

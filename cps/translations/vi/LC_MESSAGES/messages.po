@@ -3568,6 +3568,16 @@ msgstr "Sắp xếp tác giả theo thứ tự chữ cái"
 msgid "Sort authors in reverse alphabetical order"
 msgstr "Sắp xếp tác giả theo thứ tự chữ cái ngược"
 
+#: cps/themes/caliblur/templates/index.html
+#: cps/themes/standard/templates/index.html
+msgid "Sort according to read date, newest first"
+msgstr "Sắp xếp theo ngày đọc, mới nhất trước"
+
+#: cps/themes/caliblur/templates/index.html
+#: cps/themes/standard/templates/index.html
+msgid "Sort according to read date, oldest first"
+msgstr "Sắp xếp theo ngày đọc, cũ nhất trước"
+
 #: cps/themes/caliblur/templates/index.html:80
 #: cps/themes/caliblur/templates/search.html:52
 #: cps/themes/caliblur/templates/shelf.html:36

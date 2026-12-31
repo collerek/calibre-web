@@ -3568,6 +3568,16 @@ msgstr "Ordenar autores por ordem alfabética"
 msgid "Sort authors in reverse alphabetical order"
 msgstr "Ordenar autores por ordem alfabética inversa"
 
+#: cps/themes/caliblur/templates/index.html
+#: cps/themes/standard/templates/index.html
+msgid "Sort according to read date, newest first"
+msgstr "Ordenar de acordo com a data de leitura, o mais novo primeiro"
+
+#: cps/themes/caliblur/templates/index.html
+#: cps/themes/standard/templates/index.html
+msgid "Sort according to read date, oldest first"
+msgstr "Ordenar de acordo com a data de leitura, o mais antigo primeiro"
+
 #: cps/themes/caliblur/templates/index.html:80
 #: cps/themes/caliblur/templates/search.html:52
 #: cps/themes/caliblur/templates/shelf.html:36
