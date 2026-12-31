@@ -5,6 +5,7 @@ import time
 import traceback
 
 import helper_ui
+import pytest
 from _pytest.unittest import TestCaseFunction
 from selenium.common.exceptions import WebDriverException
 from selenium.webdriver import Firefox
@@ -14,13 +15,15 @@ from selenium.webdriver.common.by import By
 BACKGROUND = ("test_backup", "test_cli", "test_ebook_convert", "test_edit_books_metadata", "test_email", "test_embed",
               "test_kobo_sync_big", "test_limiter", "test_logging", "test_register", "test_socket", "test_systemd",
               "test_thumbnail", "test_updater", "test_user_load")
+# These need the time to pass, e.g. for a limit of requests per minute
+REAL_TIME = ("::test_kobo_limit", "::test_sync_invalid", "::test_pdf_reader", "::test_LDAP_fallback_Login")
 IDLE = """
 return document.readyState === 'complete' && !(window.jQuery && window.jQuery.active)
     && !document.getAnimations().some(a => a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity)
 """
 real_sleep = time.sleep
 real_init = Firefox.__init__
-current = {"driver": None, "file": ""}
+current = {"driver": None, "test": ""}
 
 
 def init(self, *args, **kwargs):
@@ -36,7 +39,7 @@ def sleep(seconds):
         return None
     caller = os.path.basename(frame.f_code.co_filename)
     if current["driver"] is None or seconds < 0.5 or not caller.startswith(("test_", "helper_ui")) \
-            or current["file"].startswith(BACKGROUND):
+            or current["test"].startswith(BACKGROUND) or current["test"].endswith(REAL_TIME):
         return real_sleep(seconds)
     end, idle = time.monotonic() + seconds, 0
     while time.monotonic() < end and idle < 3:
@@ -48,7 +51,19 @@ def sleep(seconds):
 
 
 def pytest_runtest_logstart(nodeid):
-    current["file"] = nodeid
+    current["test"] = nodeid
+
+
+def pytest_sessionfinish(exitstatus):
+    current["exit"] = int(exitstatus)
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_unconfigure():
+    # Some tests leave threads behind which would keep the process alive
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(current.get("exit", 1))
 
 
 def collect(method, attribute):
@@ -67,7 +82,7 @@ def collect(method, attribute):
 def check_element_on_page(cls, element, no_element=None, timeout=5):
     if element[1] in ("flash_success", "flash_danger"):
         # Several processes on one computer need more time until a message appears
-        check_element(cls, (By.CSS_SELECTOR, "#flash_success, #flash_danger"), no_element, max(timeout, 20))
+        check_element(cls, (By.CSS_SELECTOR, "#flash_success, #flash_danger"), no_element, max(timeout, 10))
     return check_element(cls, element, no_element, timeout)
 
 
