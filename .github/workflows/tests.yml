@@ -165,9 +165,11 @@ jobs:
           }
           part() {
             local code=0
-            # The tests create and delete files next to them
+            # The tests create and delete files next to them and in the shared folders
             cp -r . "../test-$1"
             cd "../test-$1"
+            mkdir -p "/mnt/smb/$1"
+            printf 'SMB_LIB = "/mnt/smb/%s"\nSPLIT_LIB = "%s/split-%s"\n' "$1" "$RUNNER_TEMP" "$1" >> config_test.py
             TEST_PART=$((${{ matrix.machine }} * PROCESSES + $1 - 1)) TEST_PARTS=$((MACHINES * PROCESSES)) \
               TEST_DURATIONS="$GITHUB_WORKSPACE/calibre-web/.github/tests/durations.json" run "$1" "" || code=$?
             case $code in
