@@ -107,7 +107,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/cwt/target" test_reports test/outcome
           # The only Google Drive test which isn't skipped without an account
           rm test/test_embed_metadata_gdrive.py
-          git apply "$GITHUB_WORKSPACE/calibre-web/.github/tests/helper_ui.patch"
+          git apply "$GITHUB_WORKSPACE/calibre-web/.github/tests/tests.patch"
           cp ../calibre-web/.github/tests/conftest.py test/
           cd test && "$RUNNER_TEMP/cwt/tests/bin/python" -c "import helper_certificate as h; h.generate_ssl_testing_files()"
 

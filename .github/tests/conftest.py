@@ -16,7 +16,7 @@ BACKGROUND = ("test_backup", "test_cli", "test_ebook_convert", "test_edit_books_
               "test_kobo_sync_big", "test_limiter", "test_logging", "test_register", "test_socket", "test_systemd",
               "test_thumbnail", "test_updater", "test_user_load")
 # These need the time to pass, e.g. for a limit of requests per minute
-REAL_TIME = ("::test_kobo_limit", "::test_sync_invalid", "::test_pdf_reader", "::test_LDAP_fallback_Login")
+REAL_TIME = ("::test_kobo_limit", "::test_sync_invalid", "::test_pdf_reader")
 IDLE = """
 return document.readyState === 'complete' && !(window.jQuery && window.jQuery.active)
     && !document.getAnimations().some(a => a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity)
