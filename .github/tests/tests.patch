@@ -1,3 +1,16 @@
+diff --git a/test/helper_func.py b/test/helper_func.py
+index a412889..87a38bd 100644
+--- a/test/helper_func.py
++++ b/test/helper_func.py
+@@ -133,6 +133,8 @@ def debug_startup(inst, __, ___, login=True, host="http://127.0.0.1", port="8083
+         inst.logout()
+ 
+ def wait_for_reboot(address):
++    if not address.startswith("http"):
++        address = "http://" + address
+     i = 0
+     time.sleep(3)
+     while i < BOOT_TIME:
 diff --git a/test/helper_ui.py b/test/helper_ui.py
 index 024c9c4..7ebce3e 100644
 --- a/test/helper_ui.py
@@ -120,6 +133,19 @@ index 024c9c4..7ebce3e 100644
  
          ret['pagination'] = dict()
          if self.check_element_on_page((By.CLASS_NAME, "pagination")):
+diff --git a/test/test_cli.py b/test/test_cli.py
+index f20fbfd..ca7a32e 100644
+--- a/test/test_cli.py
++++ b/test/test_cli.py
+@@ -405,7 +405,7 @@ class TestCli(ParallelTestCase):
+     def test_already_started(self):
+         os.chdir(self.app_dir)
+         p1 = process_open([self.py_version,  "-B", u'cps.py'], [1], env=self.env)
+-        wait_for_reboot("http:127.0.0.1:" + self.worker_port)
++        wait_for_reboot("http://127.0.0.1:" + self.worker_port)
+         p2 = process_open([self.py_version,  "-B", u'cps.py'], [1], env=self.env)
+         result = 0
+         try:
 diff --git a/test/test_ldap.py b/test/test_ldap.py
 index 462699e..c1287d9 100644
 --- a/test/test_ldap.py
@@ -161,7 +187,7 @@ index 4e8b60d..583e889 100644
          entries = self.get_opds_feed(r.text)
          self.assertEqual(len(entries['elements']), 1)
 diff --git a/test/test_updater.py b/test/test_updater.py
-index 62e34fd..56342fb 100644
+index 62e34fd..0fb7f4c 100644
 --- a/test/test_updater.py
 +++ b/test/test_updater.py
 @@ -12,7 +12,7 @@ from helper_func import startup
@@ -182,3 +208,75 @@ index 62e34fd..56342fb 100644
                  zipfolder = ZipInfo(os.path.join('calibre-web-0.6.6' + "/"))
                  zipObj.writestr(zipfolder, "")
                  # Add customized readmie file to check if files are going to be replaces ToDo
+@@ -120,7 +120,7 @@ class TestUpdater(ParallelTestCase):
+ 
+     def test_check_update_stable_errors(self):
+         self.fill_basic_config({'config_updatechannel': 'Stable'})
+-        wait_for_reboot(f"http://127.0.0.1:{self.port}")
++        wait_for_reboot(f"http://127.0.0.1:{self.worker_port}")
+         self.assertTrue(self.check_element_on_page((By.ID, "flash_success")))
+         self.goto_page('admin_setup')
+         update_table = self.check_element_on_page((By.ID, "current_version")).find_elements(By.TAG_NAME, 'td')
+@@ -149,7 +149,7 @@ class TestUpdater(ParallelTestCase):
+ 
+     def test_check_update_stable_versions(self):
+         self.fill_basic_config({'config_updatechannel': 'Stable'})
+-        wait_for_reboot(f"http://127.0.0.1:{self.port}")
++        wait_for_reboot(f"http://127.0.0.1:{self.worker_port}")
+         self.assertTrue(self.check_element_on_page((By.ID, "flash_success")))
+         self.goto_page('admin_setup')
+         update_table = self.check_element_on_page((By.ID, "current_version")).find_elements(By.TAG_NAME, 'td')
+@@ -210,7 +210,7 @@ class TestUpdater(ParallelTestCase):
+ 
+     def test_check_update_nightly_errors(self):
+         self.fill_basic_config({'config_updatechannel': 'Nightly'})
+-        wait_for_reboot(f"http://127.0.0.1:{self.port}")
++        wait_for_reboot(f"http://127.0.0.1:{self.worker_port}")
+         self.assertTrue(self.check_element_on_page((By.ID, "flash_success")))
+ 
+         self.goto_page('admin_setup')
+@@ -240,7 +240,7 @@ class TestUpdater(ParallelTestCase):
+ 
+     def test_check_update_nightly_request_errors(self):
+         self.fill_basic_config({'config_updatechannel': 'Nightly'})
+-        wait_for_reboot(f"http://127.0.0.1:{self.port}")
++        wait_for_reboot(f"http://127.0.0.1:{self.worker_port}")
+         self.assertTrue(self.check_element_on_page((By.ID, "flash_success")))
+ 
+         self.goto_page('admin_setup')
+@@ -275,7 +275,7 @@ class TestUpdater(ParallelTestCase):
+     @unittest.skip('Takes too long')
+     def test_perform_update_timeout(self):
+         self.fill_basic_config({'config_updatechannel': 'Stable'})
+-        wait_for_reboot(f"http://127.0.0.1:" + self.port)
++        wait_for_reboot(f"http://127.0.0.1:" + self.worker_port)
+         self.assertTrue(self.check_element_on_page((By.ID, "flash_success")))
+ 
+         self.goto_page('admin_setup')
+@@ -298,7 +298,7 @@ class TestUpdater(ParallelTestCase):
+ 
+     def test_perform_update_stable_errors(self):
+         self.fill_basic_config({'config_updatechannel': 'Stable'})
+-        wait_for_reboot(f"http://127.0.0.1:{self.port}")
++        wait_for_reboot(f"http://127.0.0.1:{self.worker_port}")
+         self.assertTrue(self.check_element_on_page((By.ID, "flash_success")))
+ 
+         self.goto_page('admin_setup')
+@@ -359,7 +359,7 @@ class TestUpdater(ParallelTestCase):
+         os.makedirs(os.path.join(self.app_dir, "venv"))
+         self.assertTrue(os.path.isdir(os.path.join(self.app_dir, "venv")))
+         self.fill_basic_config({'config_updatechannel': 'Stable'})
+-        wait_for_reboot(f"http://127.0.0.1:{self.port}")
++        wait_for_reboot(f"http://127.0.0.1:{self.worker_port}")
+         self.assertTrue(self.check_element_on_page((By.ID, "flash_success")))
+ 
+         self.fill_thumbnail_config({'schedule_generate_book_covers': 1})
+@@ -411,7 +411,7 @@ class TestUpdater(ParallelTestCase):
+     @unittest.skipIf(os.name=="nt", "Test isn't running on Windows")
+     def test_update_write_protect(self):
+         self.fill_basic_config({'config_updatechannel': 'Stable'})
+-        wait_for_reboot(f"http://127.0.0.1:{self.port}")
++        wait_for_reboot(f"http://127.0.0.1:{self.worker_port}")
+         self.assertTrue(self.check_element_on_page((By.ID, "flash_success")))
+ 
+         self.goto_page('admin_setup')
