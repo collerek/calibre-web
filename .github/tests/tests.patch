@@ -221,6 +221,37 @@ index bddca7b..b27c12a 100644
      def test_rename_upper_lowercase(self):
          self.edit_book(12, content={'tags': 'GênДt'})
          values = self.get_book_details()
+diff --git a/test/test_edit_books_metadata.py b/test/test_edit_books_metadata.py
+index db1ce9d..8571534 100755
+--- a/test/test_edit_books_metadata.py
++++ b/test/test_edit_books_metadata.py
+@@ -215,6 +215,10 @@ class TestLoadMetadata(ParallelTestCase):
+         google = self.check_element_on_page((By.ID, "show-Google Books"))
+         self.assertTrue(comic_vine.is_selected())
+         self.assertTrue(google.is_selected())
++        # Amazon is still active if it was the source picked above
++        amazon = self.check_element_on_page((By.ID, "show-Amazon"))
++        if amazon.is_selected():
++            click_provider_toggle(amazon)
+         click_provider_toggle(google)
+         click_provider_toggle(comic_vine)
+         self.assertFalse(comic_vine.is_selected())
+diff --git a/test/test_email_ssl.py b/test/test_email_ssl.py
+index e893dee..207a019 100644
+--- a/test/test_email_ssl.py
++++ b/test/test_email_ssl.py
+@@ -119,9 +119,9 @@ class TestSSL(ParallelTestCase):
+         self.assertTrue(self.check_element_on_page((By.ID, 'flash_success'), timeout=BOOT_TIME))
+         self.edit_user('admin', {'upload_role': 1})
+         random_file = os.path.join(base_path, 'files', 'random.mobi')
+-        # create random .mobi file size >2 mb
++        # create .mobi file size >2 mb, random bytes are sometimes detected as another file type and rejected
+         with open(random_file, 'wb') as fout:
+-            fout.write(os.urandom(2049*1024))
++            fout.write(bytes(2049*1024))
+         self.goto_page('nav_new')
+         upload = self.check_element_on_page((By.ID, 'btn-upload'))
+         upload.send_keys(random_file)
 diff --git a/test/test_filepicker.py b/test/test_filepicker.py
 index 232da42..53e3974 100644
 --- a/test/test_filepicker.py
