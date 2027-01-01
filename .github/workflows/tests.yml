@@ -52,14 +52,22 @@ jobs:
             ~/programs
             ~/.cache/pip
             ${{ runner.temp }}/cwt
-          key: tests-${{ env.CALIBRE_VERSION }}-${{ hashFiles('calibre-web/*requirements.txt', 'calibre-web-test/test/requirements.txt') }}-1
+          key: tests-${{ env.CALIBRE_VERSION }}-${{ hashFiles('calibre-web/*requirements.txt', 'calibre-web-test/test/requirements.txt') }}-2
 
       - name: Install programs
         run: |
-          sudo apt-get update -q
-          sudo apt-get install -qy --no-install-recommends imagemagick libmagickwand-dev ghostscript libmagic1 unrar \
-            libldap2-dev libsasl2-dev libcurl4-openssl-dev libssl-dev libegl1 libopengl0 libxcb-cursor0 \
-            samba cifs-utils pulseaudio pulseaudio-utils
+          # The package server is sometimes very slow, so the packages are in the cache, too
+          packages="$HOME/programs/packages"
+          if [ ! -d "$packages" ]; then
+            mkdir -p "$packages/partial"
+            sudo apt-get update -q
+            sudo apt-get install -qy --no-install-recommends --download-only -o Dir::Cache::archives="$packages" \
+              imagemagick libmagickwand-dev ghostscript libmagic1 unrar \
+              libldap2-dev libsasl2-dev libcurl4-openssl-dev libssl-dev libegl1 libopengl0 libxcb-cursor0 \
+              samba cifs-utils pulseaudio pulseaudio-utils
+            sudo chown -R "$USER" "$packages"
+          fi
+          sudo apt-get install -qy --no-install-recommends "$packages"/*.deb
           # Allow reading PDF covers
           sudo sed -i '/pattern="PDF"/d' /etc/ImageMagick-6/policy.xml
           sudo ln -s ~/programs/calibre /opt/calibre

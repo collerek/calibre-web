@@ -12,7 +12,7 @@ index a412889..87a38bd 100644
      time.sleep(3)
      while i < BOOT_TIME:
 diff --git a/test/helper_ui.py b/test/helper_ui.py
-index 024c9c4..7ebce3e 100644
+index 024c9c4..566abf3 100644
 --- a/test/helper_ui.py
 +++ b/test/helper_ui.py
 @@ -897,14 +897,15 @@ class ui_class():
@@ -133,6 +133,16 @@ index 024c9c4..7ebce3e 100644
  
          ret['pagination'] = dict()
          if self.check_element_on_page((By.CLASS_NAME, "pagination")):
+@@ -2398,6 +2381,9 @@ class ui_class():
+             option.click()
+         if option_texts:
+             control.send_keys(Keys.ESCAPE)
++            # the open list covers the buttons below
++            WebDriverWait(self.driver, 10).until(lambda driver: not any(
++                element.is_displayed() for element in container.find_elements(By.CSS_SELECTOR, ".ts-dropdown")))
+ 
+     # currently only title, author, comment
+     def adv_search(self, term_dict, get=False):
 diff --git a/test/test_cli.py b/test/test_cli.py
 index f20fbfd..ca7a32e 100644
 --- a/test/test_cli.py
@@ -146,6 +156,26 @@ index f20fbfd..ca7a32e 100644
          p2 = process_open([self.py_version,  "-B", u'cps.py'], [1], env=self.env)
          result = 0
          try:
+diff --git a/test/test_edit_books.py b/test/test_edit_books.py
+index bddca7b..b27c12a 100644
+--- a/test/test_edit_books.py
++++ b/test/test_edit_books.py
+@@ -1,7 +1,6 @@
+ #!/usr/bin/env python
+ # -*- coding: utf-8 -*-
+ 
+-from unittest import skip
+ from base_test import ParallelTestCase
+ import os
+ import re
+@@ -360,7 +359,6 @@ class TestEditBooks(ParallelTestCase):
+         self.check_element_on_page((By.ID, "edit_book")).click()
+         self.edit_book(content={'tags':'Gênot'})
+ 
+-    @skip("For some reason it works, but during test it fails, only if executed in debugger it works")
+     def test_rename_upper_lowercase(self):
+         self.edit_book(12, content={'tags': 'GênДt'})
+         values = self.get_book_details()
 diff --git a/test/test_ldap.py b/test/test_ldap.py
 index 462699e..c1287d9 100644
 --- a/test/test_ldap.py
@@ -186,6 +216,61 @@ index 4e8b60d..583e889 100644
          r = requests.get(host + elements['Hot Books']['link'], auth=('admin', 'admin123'))
          entries = self.get_opds_feed(r.text)
          self.assertEqual(len(entries['elements']), 1)
+diff --git a/test/test_reader.py b/test/test_reader.py
+index 97f2b0a..63496c9 100644
+--- a/test/test_reader.py
++++ b/test/test_reader.py
+@@ -9,7 +9,8 @@ from io import BytesIO
+ import rarfile
+ from PIL import Image
+ 
+-from selenium.webdriver.support.ui import Select
++from selenium.common.exceptions import WebDriverException
++from selenium.webdriver.support.ui import Select, WebDriverWait
+ import helper_email_convert
+ from config_test import base_path, BOOT_TIME
+ from helper_func import startup, wait_for_reboot
+@@ -64,6 +65,16 @@ class TestReader(ParallelTestCase):
+         self.assertTrue(content)
+         self.assertTrue('hörte' in content.text, 'Encoding of textfile viewer is not respected properly')
+ 
++    def wait_for_epub_text(self, text):
++        # The reader replaces the frame while it loads the page
++        def page_loaded(driver):
++            driver.switch_to.default_content()
++            driver.switch_to.frame(driver.find_element(By.XPATH, "//iframe[starts-with(@id, 'epubjs-view')]"))
++            content = driver.find_elements(By.CLASS_NAME, "calibre1")
++            return len(content) > 1 and text in content[1].text
++
++        WebDriverWait(self.driver, 10, ignored_exceptions=(WebDriverException,)).until(page_loaded)
++
+     @unittest.skipIf(helper_email_convert.is_kepubify_not_present(), "Skipping kepub reader test, kepubify not found")
+     def test_kepub_reader(self):
+         self.fill_basic_config({'config_kepubifypath': helper_email_convert.kepubify_path()})
+@@ -91,10 +102,7 @@ class TestReader(ParallelTestCase):
+             self.assertFalse('Not exactly one new tab was opened')
+         self.driver.switch_to.window(new_handle[0])
+         self.check_element_on_page((By.ID, "next")).click()
+-        self.driver.switch_to.frame(self.check_element_on_page((By.XPATH,"//iframe[starts-with(@id, 'epubjs-view')]")))
+-        content = self.driver.find_elements(By.CLASS_NAME, "calibre1")
+-        self.assertTrue(content)
+-        self.assertTrue('Überall dieselbe alte Leier.' in content[1].text)
++        self.wait_for_epub_text('Überall dieselbe alte Leier.')
+         self.driver.switch_to.default_content()
+         self.driver.close()
+         self.driver.switch_to.window(self.current_handle)
+@@ -111,10 +119,7 @@ class TestReader(ParallelTestCase):
+         if len(new_handle) != 1:
+             self.assertFalse('Not exactly one new tab was opened')
+         self.driver.switch_to.window(new_handle[0])
+-        self.driver.switch_to.frame(self.check_element_on_page((By.XPATH,"//iframe[starts-with(@id, 'epubjs-view')]")))
+-        content = self.driver.find_elements(By.CLASS_NAME, "calibre1")
+-        self.assertTrue(content)
+-        self.assertTrue('Überall dieselbe alte Leier.' in content[1].text)
++        self.wait_for_epub_text('Überall dieselbe alte Leier.')
+         self.driver.switch_to.default_content()
+         self.driver.close()
+         self.driver.switch_to.window(self.current_handle)
 diff --git a/test/test_updater.py b/test/test_updater.py
 index 62e34fd..0fb7f4c 100644
 --- a/test/test_updater.py
