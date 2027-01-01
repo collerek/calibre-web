@@ -12,7 +12,7 @@ index a412889..87a38bd 100644
      time.sleep(3)
      while i < BOOT_TIME:
 diff --git a/test/helper_ui.py b/test/helper_ui.py
-index 024c9c4..566abf3 100644
+index 024c9c4..a9495e7 100644
 --- a/test/helper_ui.py
 +++ b/test/helper_ui.py
 @@ -897,14 +897,15 @@ class ui_class():
@@ -133,13 +133,21 @@ index 024c9c4..566abf3 100644
  
          ret['pagination'] = dict()
          if self.check_element_on_page((By.CLASS_NAME, "pagination")):
-@@ -2398,6 +2381,9 @@ class ui_class():
+@@ -2397,7 +2380,16 @@ class ui_class():
+                 message="TomSelect option not found: {}".format(option_text))
              option.click()
          if option_texts:
-             control.send_keys(Keys.ESCAPE)
-+            # the open list covers the buttons below
-+            WebDriverWait(self.driver, 10).until(lambda driver: not any(
-+                element.is_displayed() for element in container.find_elements(By.CSS_SELECTOR, ".ts-dropdown")))
+-            control.send_keys(Keys.ESCAPE)
++            # the open list covers the buttons below and can open again shortly after the selection
++            closed = 0
++            end = time.time() + 10
++            while closed < 5 and time.time() < end:
++                if any(element.is_displayed() for element in container.find_elements(By.CSS_SELECTOR, ".ts-dropdown")):
++                    control.send_keys(Keys.ESCAPE)
++                    closed = 0
++                else:
++                    closed += 1
++                time.sleep(0.1)
  
      # currently only title, author, comment
      def adv_search(self, term_dict, get=False):

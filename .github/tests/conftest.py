@@ -119,7 +119,32 @@ def check_element_on_page(cls, element, no_element=None, timeout=5):
     if element[1] in ("flash_success", "flash_danger"):
         # Several processes on one computer need more time until a message appears
         check_element(cls, (By.CSS_SELECTOR, "#flash_success, #flash_danger"), no_element, max(timeout, 10))
-    return check_element(cls, element, no_element, timeout)
+    result = check_element(cls, element, no_element, timeout)
+    if result and not page_complete():
+        # A click can get lost while the page is still loading
+        end = time.monotonic() + 10
+        while time.monotonic() < end and not page_complete():
+            real_sleep(0.1)
+        result = check_element(cls, element, no_element, timeout)
+    return result
+
+
+def page_complete():
+    try:
+        return current["driver"].execute_script("return document.readyState") == "complete"
+    except WebDriverException:
+        return True
+
+
+def pytest_exception_interact(node):
+    """Saves what the browser shows when a test fails."""
+    try:
+        name = os.path.join("outcome", node.name + time.strftime("-%H%M%S"))
+        current["driver"].save_screenshot(name + ".png")
+        with open(name + ".txt", "w") as file:
+            file.write(current["driver"].current_url + "\n" + current["driver"].page_source)
+    except Exception as ex:
+        print("No screenshot of the failed test:", ex)
 
 
 check_element = helper_ui.ui_class.check_element_on_page.__func__

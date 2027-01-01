@@ -67,7 +67,8 @@ jobs:
               samba cifs-utils pulseaudio pulseaudio-utils
             sudo chown -R "$USER" "$packages"
           fi
-          sudo apt-get install -qy --no-install-recommends "$packages"/*.deb
+          # apt-get would download the packages again
+          sudo dpkg -i "$packages"/*.deb > /dev/null || sudo dpkg --configure -a
           # Allow reading PDF covers
           sudo sed -i '/pattern="PDF"/d' /etc/ImageMagick-6/policy.xml
           sudo ln -s ~/programs/calibre /opt/calibre
