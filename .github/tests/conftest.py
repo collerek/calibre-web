@@ -1,4 +1,5 @@
 """Runs calibre-web-test with pytest and without fixed waiting times. The workflow copies this file next to the tests."""
+import json
 import os
 import sys
 import time
@@ -21,6 +22,9 @@ IDLE = """
 return document.readyState === 'complete' && !(window.jQuery && window.jQuery.active)
     && !document.getAnimations().some(a => a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity)
 """
+# Seconds which a class needs to start Calibre-Web and the browser, and a test which isn't in durations.json
+CLASS_START = 35
+NEW_TEST = 30
 real_sleep = time.sleep
 real_init = Firefox.__init__
 current = {"driver": None, "test": ""}
@@ -48,6 +52,38 @@ def sleep(seconds):
             idle = idle + 1 if current["driver"].execute_script(IDLE) else 0
         except WebDriverException:
             idle = 0
+
+
+def split(items, durations, parts):
+    """Splits the tests into parts, without changing their order, so that the longest part is as short as possible."""
+    def fill(limit):
+        result, used, last = [[]], 0, None
+        for item in items:
+            duration = durations.get(item.nodeid, NEW_TEST)
+            start = CLASS_START if duration and item.cls is not last else 0
+            if result[-1] and used + start + duration > limit:
+                result.append([])
+                used, start = 0, CLASS_START if duration else 0
+            result[-1].append(item)
+            used += start + duration
+            last = item.cls if duration else last
+        return result
+
+    limit = CLASS_START + max(durations.values())
+    while len(fill(limit)) > parts:
+        limit += 1
+    return fill(limit)
+
+
+def pytest_collection_modifyitems(config, items):
+    if "TEST_PART" not in os.environ:
+        return
+    with open(os.environ["TEST_DURATIONS"]) as file:
+        parts = split(items, json.load(file), int(os.environ["TEST_PARTS"]))
+    part = int(os.environ["TEST_PART"])
+    selected = parts[part] if part < len(parts) else []
+    config.hook.pytest_deselected(items=[item for item in items if item not in selected])
+    items[:] = selected
 
 
 def pytest_runtest_logstart(nodeid):
