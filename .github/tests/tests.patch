@@ -152,10 +152,47 @@ index 024c9c4..a9495e7 100644
      # currently only title, author, comment
      def adv_search(self, term_dict, get=False):
 diff --git a/test/test_cli.py b/test/test_cli.py
-index f20fbfd..ca7a32e 100644
+index f20fbfd..17b502a 100644
 --- a/test/test_cli.py
 +++ b/test/test_cli.py
-@@ -405,7 +405,7 @@ class TestCli(ParallelTestCase):
+@@ -1,6 +1,5 @@
+ # -*- coding: utf-8 -*-
+ 
+-import unittest
+ from base_test import ParallelTestCase, acquire_resource, release_resource
+ import os
+ import time
+@@ -375,29 +374,6 @@ class TestCli(ParallelTestCase):
+             p.kill()
+             p.communicate()
+ 
+-    @unittest.skip("Opsolete")
+-    def test_environ_port_setting(self):
+-        my_env = os.environ.copy()
+-        my_env["CALIBRE_PORT"] = self.port
+-        p = process_open([self.py_version,  "-B", os.path.join(self.app_dir, u'cps.py')], [1], env=my_env)
+-        wait_for_reboot("http://127.0.0.1:" + self.worker_port)
+-
+-        # navigate to the application home page
+-        try:
+-            self.driver.switch_to.alert.accept()
+-        except Exception:
+-            pass
+-        try:
+-            error = ""
+-            self.driver.get("http://127.0.0.1:" + self.port)
+-        except WebDriverException as e:
+-            error = e.msg
+-        self.assertFalse(re.findall(r'Reached error page:\sabout:neterror\?e=connectionFailure', error))
+-        self.assertTrue(self.check_element_on_page((By.ID, "username")))
+-        p.terminate()
+-        time.sleep(3)
+-        p.poll()
+-
+     # start calibre-web in process A.
+     # Start calibre-web in process B.
+     # Check process B terminates with exit code 1
+@@ -405,7 +381,7 @@ class TestCli(ParallelTestCase):
      def test_already_started(self):
          os.chdir(self.app_dir)
          p1 = process_open([self.py_version,  "-B", u'cps.py'], [1], env=self.env)
@@ -184,6 +221,26 @@ index bddca7b..b27c12a 100644
      def test_rename_upper_lowercase(self):
          self.edit_book(12, content={'tags': 'GênДt'})
          values = self.get_book_details()
+diff --git a/test/test_filepicker.py b/test/test_filepicker.py
+index 232da42..53e3974 100644
+--- a/test/test_filepicker.py
++++ b/test/test_filepicker.py
+@@ -3,7 +3,6 @@
+ from base_test import ParallelTestCase
+ import os
+ import time
+-from unittest import skip
+ from selenium.webdriver.common.by import By
+ from helper_func import startup
+ 
+@@ -91,7 +90,3 @@ class TestFilePicker(ParallelTestCase):
+         time.sleep(3)
+         self.assertEqual(input1.get_attribute('value'), self.app_dir)
+         self.assertEqual(input2.get_attribute('value'), CALIBRE_WEB_PATH_PARENT)
+-
+-    @skip("Not implemented")
+-    def test_filepicker_new_file(self):
+-        pass
 diff --git a/test/test_ldap.py b/test/test_ldap.py
 index 462699e..c1287d9 100644
 --- a/test/test_ldap.py
@@ -208,6 +265,57 @@ index 462699e..c1287d9 100644
          self.logout()
          self.login("admin", "admin123")
          self.assertTrue(self.check_element_on_page((By.ID, "flash_warning")))
+diff --git a/test/test_limiter.py b/test/test_limiter.py
+index b1c0d78..fb30e47 100644
+--- a/test/test_limiter.py
++++ b/test/test_limiter.py
+@@ -1,6 +1,5 @@
+ # -*- coding: utf-8 -*-
+ from base_test import ParallelTestCase, acquire_resource, release_resource
+-from unittest import skip
+ import time
+ import os
+ import re
+@@ -297,16 +296,3 @@ class TestSecurity(ParallelTestCase):
+         self.assertTrue(self.check_element_on_page((By.ID, "flash_success")))
+         self.edit_user('test_all', {'delete': 1})
+         self.fill_basic_config({"config_password_min_length": 8})
+-
+-    @skip
+-    def test_x_forwarded_host(self):
+-        r = requests.session()
+-        login_page = r.get('http://127.0.0.1:{}/login'.format(self.worker_port))
+-        token = re.search('<input type="hidden" name="csrf_token" value="(.*)">', login_page.text)
+-        payload = {'username': 'admin', 'password': 'admin123', 'submit': "", 'next': "/", "remember_me": "on", "csrf_token": token.group(1)}
+-        r.post('http://127.0.0.1:{}/login'.format(self.worker_port), data=payload)
+-
+-        header = {"X-Forwarded-Host": "google.de", "Host": "localhost:8083"}
+-        attak = r.head('http://127.0.0.1:{}/foo/bar'.format(self.worker_port, headers=header, timeout=5))
+-        self.log(attak.headers.get('location'))
+-        r.get('http://127.0.0.1:{}/foo/bar'.format(self.worker_port), headers=header, timeout=5)
+diff --git a/test/test_logging.py b/test/test_logging.py
+index 83b0fed..7090660 100644
+--- a/test/test_logging.py
++++ b/test/test_logging.py
+@@ -1,7 +1,6 @@
+ # -*- coding: utf-8 -*-
+ 
+ 
+-import unittest
+ from base_test import ParallelTestCase
+ import os
+ import time
+@@ -54,10 +53,6 @@ class TestLogging(ParallelTestCase):
+         self.assertIsNotNone(re.findall('Login failed for user "admin" IP-adress:', data),
+                              "Login failed message not in Logfile")
+ 
+-    @unittest.skip("Not Implemented")
+-    def test_failed_register(self):
+-        self.assertIsNone('not Implemented', 'Registering user with wrong domain is not in Logfile')
+-
+     def test_debug_log(self):
+         # check Debug entry from starting
+         with open(os.path.join(self.app_dir, 'calibre-web.log'), 'r') as logfile:
 diff --git a/test/test_opds_feed.py b/test/test_opds_feed.py
 index 4e8b60d..583e889 100644
 --- a/test/test_opds_feed.py
@@ -225,7 +333,7 @@ index 4e8b60d..583e889 100644
          entries = self.get_opds_feed(r.text)
          self.assertEqual(len(entries['elements']), 1)
 diff --git a/test/test_reader.py b/test/test_reader.py
-index 97f2b0a..63496c9 100644
+index 97f2b0a..3afec07 100644
 --- a/test/test_reader.py
 +++ b/test/test_reader.py
 @@ -9,7 +9,8 @@ from io import BytesIO
@@ -279,8 +387,126 @@ index 97f2b0a..63496c9 100644
          self.driver.switch_to.default_content()
          self.driver.close()
          self.driver.switch_to.window(self.current_handle)
+@@ -295,30 +300,6 @@ class TestReader(ParallelTestCase):
+         
+         # Comic file mit einer Datei
+ 
+-    @unittest.skip
+-    def test_cb7_reader(self):
+-        self.fill_basic_config({'config_uploading': 1})
+-        wait_for_reboot(f"http://127.0.0.1:{self.worker_port}")
+-        self.assertTrue(self.check_element_on_page((By.ID, "flash_success")))
+-        self.goto_page('nav_new')
+-        upload_file = os.path.join(base_path, 'files', 'book.cb7')
+-        upload = self.check_element_on_page((By.ID, 'btn-upload'))
+-        upload.send_keys(upload_file)
+-        time.sleep(3)
+-        self.check_element_on_page((By.ID, 'edit_cancel')).click()
+-        time.sleep(2)
+-        details = self.get_book_details()
+-        self.assertEqual('Test 执 to', details['title'])
+-        self.assertEqual('Author Nameless', details['author'][0])
+-        self.assertEqual('2', details['series_index'])
+-        self.assertEqual('No S', details['series'])
+-        self.delete_book(int(self.driver.current_url.split('/')[-1]))
+-        self.assertTrue(self.check_element_on_page((By.ID, "flash_success")))
+-        self.fill_basic_config({'config_uploading': 0})
+-        time.sleep(3)
+-        self.assertTrue(self.check_element_on_page((By.ID, "flash_success")))
+-        
+-
+     def test_comic_MACOS_files(self):
+         upload_file = os.path.join(base_path, 'files', 'book1.cbz')
+         # upload webp book
+diff --git a/test/test_shelf.py b/test/test_shelf.py
+index 27dc892..0e02133 100644
+--- a/test/test_shelf.py
++++ b/test/test_shelf.py
+@@ -1,6 +1,5 @@
+ # -*- coding: utf-8 -*-
+ 
+-import unittest
+ from base_test import ParallelTestCase
+ import time
+ import re
+@@ -584,13 +583,6 @@ class TestShelf(ParallelTestCase):
+         self.assertEqual(self.driver.title, u'Calibre-Web | Login')
+         self.login('admin', 'admin123')
+ 
+-    # Change database
+-    @unittest.skip("Change Database Not Implemented")
+-    def test_shelf_database_change(self):
+-        self.create_shelf('order', False)
+-        self.assertTrue(self.check_element_on_page((By.ID, "flash_success")))
+-        self.delete_shelf('order')
+-
+     def test_adv_search_shelf(self):
+         self.create_shelf('Search', False)
+         self.assertTrue(self.check_element_on_page((By.ID, "flash_success")))
+diff --git a/test/test_split_library.py b/test/test_split_library.py
+index bc80da9..f9795b0 100644
+--- a/test/test_split_library.py
++++ b/test/test_split_library.py
+@@ -1,4 +1,3 @@
+-from unittest import skip
+ 
+ from base_test import ParallelTestCase, release_resource, acquire_resource
+ import time
+@@ -108,11 +107,6 @@ class TestSplitLibrary(ParallelTestCase):
+         # ToDo: embed metadata
+         self.email_server.stop()
+ 
+-    # check kobo sync working
+-    @skip("ToDo")
+-    def test_kobo(self):
+-        pass
+-
+     # check book can be renamed and is still found
+     def test_change_ebook(self):
+         self.fill_basic_config({"config_unicode_filename": 1})
+@@ -170,8 +164,3 @@ class TestSplitLibrary(ParallelTestCase):
+         self.fill_basic_config({'config_embed_metadata': 0})
+         wait_for_reboot(f"http://127.0.0.1:{self.worker_port}")
+         self.assertTrue(self.check_element_on_page((By.ID, "flash_success")))
+-
+-    @skip("Todo")
+-    def test_wrong_config_lib(self):
+-        self.fill_db_config({'config_calibre_split_dir': SPLIT_LIB + "::virtual"})
+-        pass
+\ No newline at end of file
+diff --git a/test/test_thumbnails.py b/test/test_thumbnails.py
+index cbc9994..e6e426d 100644
+--- a/test/test_thumbnails.py
++++ b/test/test_thumbnails.py
+@@ -1,6 +1,5 @@
+ # -*- coding: utf-8 -*-
+ 
+-import unittest
+ from base_test import ParallelTestCase
+ import os
+ import shutil
+@@ -87,19 +86,6 @@ class TestThumbnails(ParallelTestCase):
+         thumbnail_cache_path = os.path.join(self.app_dir, 'cps', 'cache', 'thumbnails')
+         shutil.rmtree(thumbnail_cache_path, ignore_errors=True)
+ 
+-    @unittest.skip
+-    def test_cover_for_series(self):
+-        # ToDo: difficult finish test several cases -> deactivated
+-        # what to do if number of books changes since last cover cache update
+-        # what to do if cover of one or all books were changed after series cache was generated
+-        # how to handle case: some books are hidden from several users and should not be visible by then,
+-        # what if this status changes after cover cache generation
+-        # self.fill_thumbnail_config({'schedule_generate_book_covers': 1, 'schedule_generate_series_covers': 1})
+-        # Add 2 books to "djüngel" series
+-        # check cover for "djüngel", and the other
+-        self.fill_thumbnail_config({'schedule_generate_series_covers': 1})
+-        self.assertTrue(self.check_element_on_page((By.ID, "flash_success")))
+-        self.goto_page('nav_new')
+         # check series cover changed for djüngel but not for the other one
+         # what_happens_if_series_has_less_than_four_books_after_thumbnail_generated(self) -> should get deleted
+ 
 diff --git a/test/test_updater.py b/test/test_updater.py
-index 62e34fd..0fb7f4c 100644
+index 62e34fd..389a100 100644
 --- a/test/test_updater.py
 +++ b/test/test_updater.py
 @@ -12,7 +12,7 @@ from helper_func import startup
@@ -337,17 +563,34 @@ index 62e34fd..0fb7f4c 100644
          self.assertTrue(self.check_element_on_page((By.ID, "flash_success")))
  
          self.goto_page('admin_setup')
-@@ -275,7 +275,7 @@ class TestUpdater(ParallelTestCase):
-     @unittest.skip('Takes too long')
-     def test_perform_update_timeout(self):
-         self.fill_basic_config({'config_updatechannel': 'Stable'})
+@@ -272,33 +272,9 @@ class TestUpdater(ParallelTestCase):
+         val.set_type([None, 'MissingParents'])
+         self.check_updater('new update', "alert-warning")
+ 
+-    @unittest.skip('Takes too long')
+-    def test_perform_update_timeout(self):
+-        self.fill_basic_config({'config_updatechannel': 'Stable'})
 -        wait_for_reboot(f"http://127.0.0.1:" + self.port)
-+        wait_for_reboot(f"http://127.0.0.1:" + self.worker_port)
-         self.assertTrue(self.check_element_on_page((By.ID, "flash_success")))
- 
-         self.goto_page('admin_setup')
-@@ -298,7 +298,7 @@ class TestUpdater(ParallelTestCase):
- 
+-        self.assertTrue(self.check_element_on_page((By.ID, "flash_success")))
+-
+-        self.goto_page('admin_setup')
+-        update_table = self.check_element_on_page((By.ID, "current_version")).find_elements(By.TAG_NAME, 'td')
+-        version = [int(x) for x in (update_table[0].text.rstrip(' Beta')).split('.')]
+-        version3 = [version[0], version[1], version[2] + 2]
+-        version2 = [version[0], version[1], version[2] + 1]
+-        version1 = [version[0], version[1], version[2]]
+-        val.set_Version([version3, version2, version1])
+-        self.goto_page('admin_setup')
+-        val.set_type([None])
+-        updater = self.check_element_on_page((By.ID, "check_for_update"))
+-        updater.click()
+-        val.set_type(['Timeout'])
+-        performUpdate = self.check_element_on_page((By.ID, "perform_update"))
+-        performUpdate.click()
+-        time.sleep(11)
+-        self.assertTrue('Timeout' in self.check_element_on_page((By.ID, "DialogContent")).text)
+-        self.check_element_on_page((By.ID, "DialogFinished")).click()
+-
      def test_perform_update_stable_errors(self):
          self.fill_basic_config({'config_updatechannel': 'Stable'})
 -        wait_for_reboot(f"http://127.0.0.1:{self.port}")
@@ -355,7 +598,7 @@ index 62e34fd..0fb7f4c 100644
          self.assertTrue(self.check_element_on_page((By.ID, "flash_success")))
  
          self.goto_page('admin_setup')
-@@ -359,7 +359,7 @@ class TestUpdater(ParallelTestCase):
+@@ -359,7 +335,7 @@ class TestUpdater(ParallelTestCase):
          os.makedirs(os.path.join(self.app_dir, "venv"))
          self.assertTrue(os.path.isdir(os.path.join(self.app_dir, "venv")))
          self.fill_basic_config({'config_updatechannel': 'Stable'})
@@ -364,7 +607,7 @@ index 62e34fd..0fb7f4c 100644
          self.assertTrue(self.check_element_on_page((By.ID, "flash_success")))
  
          self.fill_thumbnail_config({'schedule_generate_book_covers': 1})
-@@ -411,7 +411,7 @@ class TestUpdater(ParallelTestCase):
+@@ -411,7 +387,7 @@ class TestUpdater(ParallelTestCase):
      @unittest.skipIf(os.name=="nt", "Test isn't running on Windows")
      def test_update_write_protect(self):
          self.fill_basic_config({'config_updatechannel': 'Stable'})
